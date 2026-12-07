@@ -17,22 +17,11 @@ type LoadingAction = UserRole | 'form' | null;
       <div class="login-ambient"></div>
 
       <div class="login-split">
-        <section style="display: flex; flex-direction: column; gap: 22px;">
-          <div style="display: inline-flex; align-items: center; gap: 10px;">
-            <span style="width: 38px; height: 38px; border-radius: 11px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; box-shadow: 0 8px 20px var(--focus-ring);">
-              EF
-            </span>
-            <div>
-              <div style="font-size: 19px; font-weight: 800; letter-spacing: -0.02em;">
-                Expense<span style="color: var(--primary);">Flow</span>
-              </div>
-              <div style="font-size: 11px; font-weight: 600; color: var(--text-muted);">
-                Entorno Demo Interactivo
-              </div>
-            </div>
-          </div>
-
+        <section style="display: flex; flex-direction: column; gap: 20px;">
           <div>
+            <span class="badge badge-role" style="margin-bottom: 14px;">
+              Entorno Demo Interactivo
+            </span>
             <h1 style="margin: 0 0 12px; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12;">
               Control inteligente de gastos corporativos y aprobaciones
             </h1>
@@ -42,7 +31,7 @@ type LoadingAction = UserRole | 'form' | null;
           </div>
 
           <div class="value-grid">
-            <div class="card" style="padding: 16px;">
+            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -59,7 +48,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px;">
+            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-approved-bg); color: var(--badge-approved-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -74,7 +63,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px;">
+            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-pending-bg); color: var(--badge-pending-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
@@ -90,7 +79,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px;">
+            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M3 3v18h18"/>
@@ -107,7 +96,7 @@ type LoadingAction = UserRole | 'form' | null;
           </div>
         </section>
 
-        <section class="card" style="padding: 28px;">
+        <section class="card" style="padding: 24px 28px;">
           <h2 style="margin: 0 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">
             {{ isRegister() ? 'Crear cuenta corporativa' : 'Iniciar sesión' }}
           </h2>

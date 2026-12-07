@@ -313,6 +313,7 @@ body {
 .value-grid {
   display: grid;
   grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
   gap: 12px;
 }
 
@@ -326,6 +327,7 @@ body {
   .login-split {
     grid-template-columns: 1.22fr 1fr;
     gap: 40px;
+    align-items: end;
     margin: 36px auto;
   }
 }
