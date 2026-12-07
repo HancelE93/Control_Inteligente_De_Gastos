@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
 import {
   AdminUser,
   CreateExpensePayload,
@@ -12,7 +13,7 @@ import {
   UpdateUserPayload,
 } from '../models/expense.model';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = environment.apiUrl;
 
 @Injectable({ providedIn: 'root' })
 export class ExpenseService {

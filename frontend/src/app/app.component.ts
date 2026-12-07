@@ -2,8 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ToastContainerComponent } from './components/toast-container/toast-container.component';
+import { resetDemoStore } from './core/demo-api.interceptor';
 import { roleLabel } from './core/format';
 import { AuthService } from './services/auth.service';
+import { ToastService } from './services/toast.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -106,6 +109,25 @@ import { AuthService } from './services/auth.service';
           </div>
 
           <div style="display: flex; align-items: center; gap: 10px;">
+            @if (demoMode) {
+              <span
+                class="badge badge-pending"
+                title="Datos locales persistidos en tu navegador. Backend .NET 8 + SQL Server disponible en GitHub."
+                style="font-size: 11px;"
+              >
+                Modo Demo
+              </span>
+              <button
+                type="button"
+                class="btn btn-outline"
+                (click)="resetDemo()"
+                title="Restaurar datos iniciales de la demo"
+                style="padding: 6px 10px; font-size: 12px;"
+              >
+                ↺ Reiniciar
+              </button>
+            }
+
             <button
               type="button"
               translate="no"
@@ -146,6 +168,8 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  readonly demoMode = environment.demoMode;
   readonly dark = signal(localStorage.getItem('expenseflow_theme') !== 'light');
   readonly roleLabel = roleLabel;
 
@@ -161,6 +185,12 @@ export class AppComponent implements OnInit {
 
   cleanDisplayName(fullName: string): string {
     return fullName.replace(/\s*\((Empleado|Gerente|Admin|Administrador)\)\s*$/i, '').trim();
+  }
+
+  resetDemo() {
+    resetDemoStore();
+    this.toast.success('Datos de demostración restaurados.');
+    this.auth.logout();
   }
 
   private applyTheme() {

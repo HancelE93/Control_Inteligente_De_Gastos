@@ -2,9 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { AuthResponse, User, UserRole } from '../models/expense.model';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = environment.apiUrl;
 const TOKEN_KEY = 'expenseflow_token';
 const USER_KEY = 'expenseflow_user';
 
