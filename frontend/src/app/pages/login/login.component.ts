@@ -85,10 +85,10 @@ type LoadingAction = UserRole | 'form' | null;
                 </svg>
               </div>
               <strong style="display: block; font-size: 13px; margin-bottom: 4px;">
-                Reportes y exportación CSV
+                Informes y exportación Excel
               </strong>
               <span style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
-                Descarga consolidados y auditorías en un clic.
+                Descarga reportes corporativos .xlsx con fórmulas en un clic.
               </span>
             </div>
           </div>

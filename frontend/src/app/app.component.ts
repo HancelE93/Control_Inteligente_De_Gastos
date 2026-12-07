@@ -66,6 +66,7 @@ import { AuthService } from './services/auth.service';
           <div style="display: flex; align-items: center; gap: 10px;">
             <button
               type="button"
+              translate="no"
               class="btn btn-outline"
               (click)="toggleTheme()"
               [attr.aria-label]="dark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
