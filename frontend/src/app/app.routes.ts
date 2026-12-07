@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard, managerGuard } from './core/auth.guard';
+import { adminGuard, authGuard, managerGuard } from './core/auth.guard';
+import { AdminComponent } from './pages/admin/admin.component';
 import { ApprovalsComponent } from './pages/approvals/approvals.component';
 import { ExpenseFormComponent } from './pages/expense-form/expense-form.component';
 import { ExpensesComponent } from './pages/expenses/expenses.component';
@@ -14,6 +15,11 @@ export const routes: Routes = [
     path: 'approvals',
     component: ApprovalsComponent,
     canActivate: [authGuard, managerGuard],
+  },
+  {
+    path: 'admin',
+    component: AdminComponent,
+    canActivate: [authGuard, adminGuard],
   },
   { path: '**', redirectTo: 'expenses' },
 ];

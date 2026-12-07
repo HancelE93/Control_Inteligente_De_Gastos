@@ -63,3 +63,12 @@ export interface DepartmentSummary {
   pendingAmount: number;
   totalRequests: number;
 }
+
+export interface AdminUser {
+  id: string;
+  fullName: string;
+  email: string;
+  role: UserRole;
+  departmentName: string;
+  createdAt: string;
+}

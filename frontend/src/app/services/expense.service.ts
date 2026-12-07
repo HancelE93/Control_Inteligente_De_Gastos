@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
+  AdminUser,
   CreateExpensePayload,
   Department,
   DepartmentSummary,
@@ -44,5 +45,15 @@ export class ExpenseService {
 
   getDepartments() {
     return this.http.get<Department[]>(`${API_URL}/departments`);
+  }
+
+  updateDepartmentBudget(id: string, monthlyBudget: number) {
+    return this.http.patch<Department>(`${API_URL}/departments/${id}/budget`, {
+      monthlyBudget,
+    });
+  }
+
+  getUsers() {
+    return this.http.get<AdminUser[]>(`${API_URL}/departments/users`);
   }
 }

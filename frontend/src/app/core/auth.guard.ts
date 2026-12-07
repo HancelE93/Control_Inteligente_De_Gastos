@@ -22,3 +22,13 @@ export const managerGuard: CanActivateFn = () => {
   }
   return router.createUrlTree(['/expenses']);
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.currentUser()?.role === 'Admin') {
+    return true;
+  }
+  return router.createUrlTree(['/expenses']);
+};

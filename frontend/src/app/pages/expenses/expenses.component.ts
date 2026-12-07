@@ -18,7 +18,7 @@ import { ExpenseService } from '../../services/expense.service';
             Mis Solicitudes de Gasto
           </h1>
           <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">
-            Registra viáticos, software o compras y sigue su aprobación en SQL Server.
+            Registra viáticos, software o compras y haz seguimiento de su aprobación y reembolso.
           </p>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -31,21 +31,21 @@ import { ExpenseService } from '../../services/expense.service';
         </div>
       </div>
 
-      @if (!loading() && expenses().length > 0) {
+      @if (!loading() && allExpenses().length > 0) {
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-label">Total Solicitudes</div>
-            <div class="kpi-value">{{ expenses().length }}</div>
+            <div class="kpi-value">{{ allExpenses().length }}</div>
           </div>
           <div class="card">
             <div class="kpi-label">Aprobado</div>
-            <div class="kpi-value" style="color: #10b981;">
+            <div class="kpi-value" style="color: var(--badge-approved-fg);">
               {{ approvedTotal() | currency:'USD':'symbol':'1.2-2' }}
             </div>
           </div>
           <div class="card">
             <div class="kpi-label">Pendiente de Revisión</div>
-            <div class="kpi-value" style="color: #f59e0b;">
+            <div class="kpi-value" style="color: var(--badge-pending-fg);">
               {{ pendingTotal() | currency:'USD':'symbol':'1.2-2' }}
             </div>
           </div>
@@ -60,7 +60,7 @@ import { ExpenseService } from '../../services/expense.service';
               class="btn"
               [class.btn-primary]="filterStatus() === s.value"
               [class.btn-outline]="filterStatus() !== s.value"
-              (click)="changeFilter(s.value)"
+              (click)="filterStatus.set(s.value)"
             >
               {{ s.label }}
             </button>
@@ -69,7 +69,7 @@ import { ExpenseService } from '../../services/expense.service';
 
         <input
           class="input"
-          style="max-width: 260px;"
+          style="max-width: 270px;"
           type="text"
           [ngModel]="search()"
           (ngModelChange)="search.set($event)"
@@ -78,18 +78,23 @@ import { ExpenseService } from '../../services/expense.service';
       </div>
 
       @if (error()) {
-        <div class="card" style="border-color: rgba(239,68,68,0.4); color: #ef4444; margin-bottom: 16px;">
+        <div class="alert-error" role="alert" style="margin-bottom: 16px;">
           {{ error() }}
         </div>
       }
 
       @if (loading()) {
-        <div class="card" style="text-align: center; color: var(--text-muted); padding: 40px;">
-          Cargando solicitudes...
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="skeleton" style="height: 112px;"></div>
+          <div class="skeleton" style="height: 112px;"></div>
+          <div class="skeleton" style="height: 112px;"></div>
         </div>
       } @else if (filteredExpenses().length === 0) {
         <div class="card" style="text-align: center; padding: 48px;">
-          <p style="margin: 0 0 12px; font-weight: 700;">No hay solicitudes con ese criterio</p>
+          <p style="margin: 0 0 6px; font-weight: 700;">No hay solicitudes con ese criterio</p>
+          <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);">
+            Prueba cambiando el filtro de estado o registra una nueva solicitud.
+          </p>
           <a routerLink="/expenses/new" class="btn btn-primary">Crear nueva solicitud</a>
         </div>
       } @else {
@@ -98,7 +103,7 @@ import { ExpenseService } from '../../services/expense.service';
             <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;">
               <div style="flex: 1; min-width: 240px;">
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px;">
-                  <span style="font-family: monospace; font-size: 12px; font-weight: 700; color: var(--primary); background: rgba(59,130,246,0.1); padding: 2px 8px; border-radius: 6px;">
+                  <span style="font-family: monospace; font-size: 12px; font-weight: 700; color: var(--badge-role-fg); background: var(--badge-role-bg); padding: 2px 8px; border-radius: 6px;">
                     {{ item.requestCode }}
                   </span>
                   <span class="badge" [ngClass]="'badge-' + item.status.toLowerCase()">
@@ -115,15 +120,19 @@ import { ExpenseService } from '../../services/expense.service';
                     {{ item.description }}
                   </p>
                 }
-                @if (item.reviewComment) {
-                  <p style="margin: 8px 0 0; font-size: 12px; color: var(--text-muted); background: var(--surface-muted); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">
-                    <strong>Revisión ({{ item.reviewedByName }}):</strong> {{ item.reviewComment }}
+                @if (item.reviewComment || item.reviewedByName) {
+                  <p style="margin: 8px 0 0; font-size: 12px; color: var(--text-muted); background: var(--surface-muted); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                    <strong>
+                      {{ item.status === 'Rejected' ? 'Motivo de rechazo' : 'Revisión' }}
+                      @if (item.reviewedByName) { ({{ item.reviewedByName }}) }:
+                    </strong>
+                    {{ item.reviewComment || 'Revisado sin comentario adicional.' }}
                   </p>
                 }
               </div>
 
               <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-                <div style="font-size: 20px; font-weight: 800;">
+                <div class="tabular-nums" style="font-size: 20px; font-weight: 800;">
                   {{ item.amount | currency:'USD':'symbol':'1.2-2' }}
                 </div>
                 <div style="font-size: 11px; color: var(--text-muted);">
@@ -136,9 +145,9 @@ import { ExpenseService } from '../../services/expense.service';
                       Enviar a aprobación
                     </button>
                   }
-                  @if (item.status !== 'Approved' && item.employeeId === auth.currentUser()?.id) {
-                    <button type="button" class="btn btn-danger" (click)="remove(item.id)">
-                      Eliminar
+                  @if ((item.status === 'Draft' || item.status === 'Rejected' || item.status === 'Pending') && item.employeeId === auth.currentUser()?.id) {
+                    <button type="button" class="btn btn-danger" (click)="remove(item)">
+                      {{ item.status === 'Pending' ? 'Retirar' : 'Eliminar' }}
                     </button>
                   }
                 </div>
@@ -154,32 +163,35 @@ export class ExpensesComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
 
-  readonly expenses = signal<ExpenseRequest[]>([]);
+  readonly allExpenses = signal<ExpenseRequest[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly filterStatus = signal('All');
   readonly search = signal('');
 
   readonly filteredExpenses = computed(() => {
+    const status = this.filterStatus();
     const term = this.search().trim().toLowerCase();
-    const list = this.expenses();
-    if (!term) return list;
-    return list.filter(
-      (e) =>
+
+    return this.allExpenses().filter((e) => {
+      if (status !== 'All' && e.status !== status) return false;
+      if (!term) return true;
+      return (
         e.title.toLowerCase().includes(term) ||
         e.requestCode.toLowerCase().includes(term) ||
         e.category.toLowerCase().includes(term)
-    );
+      );
+    });
   });
 
   readonly approvedTotal = computed(() =>
-    this.expenses()
+    this.allExpenses()
       .filter((e) => e.status === 'Approved')
       .reduce((sum, e) => sum + e.amount, 0)
   );
 
   readonly pendingTotal = computed(() =>
-    this.expenses()
+    this.allExpenses()
       .filter((e) => e.status === 'Pending')
       .reduce((sum, e) => sum + e.amount, 0)
   );
@@ -196,17 +208,12 @@ export class ExpensesComponent implements OnInit {
     this.load();
   }
 
-  changeFilter(status: string) {
-    this.filterStatus.set(status);
-    this.load();
-  }
-
   load() {
     this.loading.set(true);
     this.error.set('');
-    this.expenseService.getExpenses(this.filterStatus()).subscribe({
+    this.expenseService.getExpenses().subscribe({
       next: (data) => {
-        this.expenses.set(data);
+        this.allExpenses.set(data);
         this.loading.set(false);
       },
       error: (err) => {
@@ -218,14 +225,26 @@ export class ExpensesComponent implements OnInit {
 
   submitDraft(id: string) {
     this.expenseService.submitDraft(id).subscribe({
-      next: () => this.load(),
+      next: (updated) => {
+        this.allExpenses.update((list) =>
+          list.map((e) => (e.id === id ? updated : e))
+        );
+      },
       error: (err) => this.error.set(err?.error?.error || 'No se pudo enviar'),
     });
   }
 
-  remove(id: string) {
-    this.expenseService.deleteExpense(id).subscribe({
-      next: () => this.expenses.update((list) => list.filter((e) => e.id !== id)),
+  remove(item: ExpenseRequest) {
+    const message =
+      item.status === 'Pending'
+        ? `La solicitud ${item.requestCode} está pendiente de revisión. ¿Deseas retirarla y eliminarla?`
+        : `¿Eliminar la solicitud ${item.requestCode}?`;
+
+    if (!window.confirm(message)) return;
+
+    this.expenseService.deleteExpense(item.id).subscribe({
+      next: () =>
+        this.allExpenses.update((list) => list.filter((e) => e.id !== item.id)),
       error: (err) => this.error.set(err?.error?.error || 'No se pudo eliminar'),
     });
   }
