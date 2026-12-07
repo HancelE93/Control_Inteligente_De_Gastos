@@ -1,72 +1,114 @@
 <div align="center">
 
-# ExpenseFlow ERP — Control Inteligente de Gastos y Aprobaciones
+<br />
 
-**Sistema empresarial Full-Stack para la gestión de viáticos, comprobantes digitales, control presupuestario por departamento y reportes ejecutivos en Excel y PDF.**
+# ExpenseFlow ERP
+### Control Inteligente de Gastos Corporativos, Presupuestos y Aprobaciones
 
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![EF Core](https://img.shields.io/badge/EF_Core-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/ef/core/)
-[![SQL Server](https://img.shields.io/badge/SQL_Server-Express-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
-[![Angular 19](https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![JWT](https://img.shields.io/badge/Auth-JWT_RBAC-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
-[![ExcelJS](https://img.shields.io/badge/Export-Excel_.xlsx-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white)](https://github.com/exceljs/exceljs)
-[![jsPDF](https://img.shields.io/badge/Export-PDF_.pdf-EC1C24?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://github.com/parallax/jsPDF)
+Sistema empresarial **Full-Stack** construido con **ASP.NET Core 8**, **SQL Server** y **Angular 19**, diseñado para gestionar viáticos, comprobantes digitales, control presupuestario en tiempo real y reportes ejecutivos en **Excel (`.xlsx`)** y **PDF (`.pdf`)**.
+
+<p>
+  <a href="#-características-principales">Características</a> •
+  <a href="#-roles-y-flujo">Roles y Flujo</a> •
+  <a href="#-arquitectura-y-api">Arquitectura y API</a> •
+  <a href="#-instalación-local">Instalación</a> •
+  <a href="#-cuentas-demo">Demo</a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 8" />
+  <img src="https://img.shields.io/badge/EF_Core-8.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt="EF Core 8" />
+  <img src="https://img.shields.io/badge/SQL_Server-Express-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/Angular-19-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+</p>
+<p>
+  <img src="https://img.shields.io/badge/Auth-JWT_RBAC-111827?style=flat-square&logo=jsonwebtokens&logoColor=white" alt="JWT RBAC" />
+  <img src="https://img.shields.io/badge/ExcelJS-Reportes_.xlsx-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="ExcelJS" />
+  <img src="https://img.shields.io/badge/jsPDF-Reportes_.pdf-EC1C24?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="jsPDF" />
+  <img src="https://img.shields.io/badge/UI-Light_%26_Dark_Mode-2563EB?style=flat-square" alt="Light and Dark Mode" />
+</p>
 
 </div>
 
 ---
 
-## Descripción General
+## ✨ Características Principales
 
-**ExpenseFlow ERP** digitaliza el ciclo completo de gastos corporativos desde que un colaborador registra una solicitud con su factura adjunta hasta la aprobación gerencial, el control presupuestario en tiempo real y la auditoría administrativa.
-
-### Capacidades Clave
-
-* **Control de Acceso por Roles (RBAC):** Rutas protegidas con `Route Guards` en Angular (`authGuard`, `managerGuard`, `adminGuard`) y `[Authorize(Roles = ...)]` en .NET 8 para **Empleado**, **Gerente** y **Administrador**.
-* **Comprobantes Digitales:** Carga *drag & drop* de facturas (imagen o PDF hasta 2 MB) almacenadas en SQL Server y visor modal integrado (`Ver comprobante`).
-* **Control Presupuestario en Tiempo Real:** Barras de progreso dinámicas por departamento con semáforo de consumo (`< 75%` verde, `75–89%` ámbar, `>= 90%` rojo) y alertas automáticas si un gasto supera el límite de política o compromete el saldo disponible.
-* **Exportación Corporativa Excel (`.xlsx`) y PDF (`.pdf`):**
-  * **Excel (`ExcelExportService` + `exceljs`):** Encabezado corporativo, bloque KPI, zebra striping, formato numérico `$#,##0.00`, estados con color semántico, fórmulas reales `=SUM(...)` y doble hoja en Admin (*Presupuestos* + *Auditoría Global*).
-  * **PDF (`PdfExportService` + `jspdf-autotable`):** Orientación horizontal (*landscape*), banner ejecutivo, tarjetas KPI, tabla estilizada, fila `TOTAL` y pie de página confidencial numerado (*Página X de Y*).
-* **UI/UX Moderna:** Angular 19 (*Standalone Components*, *Signals*, *Reactive Forms*, *Functional HTTP Interceptor*), notificaciones Toast globales, Skeleton Loaders, formato de moneda unificado (`$1,584.50`), **Modo Claro / Oscuro** con resplandor ambiental y diseño *wide* (`1440px`).
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔐 Seguridad y Roles (RBAC)</h3>
+      <p>Autenticación stateless con <strong>JWT Bearer</strong> y contraseñas encriptadas con <strong>BCrypt</strong>. Rutas protegidas en Angular mediante <code>authGuard</code>, <code>managerGuard</code> y <code>adminGuard</code>, junto a políticas <code>[Authorize(Roles = ...)]</code> en .NET 8.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧾 Comprobantes y Trazabilidad</h3>
+      <p>Carga <em>drag & drop</em> de facturas (imagen o PDF hasta 2 MB) persistidas en SQL Server, visor modal integrado (<code>Ver comprobante</code>) y motivo obligatorio al rechazar solicitudes para auditoría interna.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📊 Presupuestos en Tiempo Real</h3>
+      <p>Control por departamento con barras animadas y semáforo de consumo (<code>&lt;75%</code> verde, <code>75–89%</code> ámbar, <code>&ge;90%</code> rojo), alertas de política por categoría y gráfico comparativo <strong>Asignado vs. Ejecutado</strong>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📑 Reportes Excel y PDF Corporativos</h3>
+      <p>Generación de libros <code>.xlsx</code> con fórmulas <code>=SUM(...)</code>, formato <code>$#,##0.00</code> y doble hoja en Admin; y documentos <code>.pdf</code> horizontales con banner corporativo, tarjetas KPI y pie de página numerado.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Vistas por Rol
+## 👥 Roles y Flujo
 
-| Rol | Ruta | Funcionalidades Principales |
-| :--- | :--- | :--- |
-| **Empleado** | `/expenses` | KPIs personales, gráfico colapsable por categoría, modal **+ Nueva Solicitud** con comprobante, filtros por estado/fecha, paginación, visor de comprobante y exportación Excel/PDF. |
-| **Gerente** | `/approvals` | Tarjetas de presupuesto por departamento, bandeja de **Solicitudes Pendientes** con alertas de política, comentario obligatorio al rechazar, pestaña **Historial / Resueltas** y exportación Excel/PDF. |
-| **Administrador** | `/admin` | Gráfico comparativo **Asignado vs. Ejecutado**, edición en vivo de presupuestos, **CRUD completo de Usuarios y Roles** (crear, cambiar rol/depto, activar/desactivar), gestión de **Categorías y Políticas**, **Auditoría Global** y exportación consolidada de 2 hojas/páginas. |
-
----
-
-## Flujo de Aprobación y Control
+| Rol | Ruta | Responsabilidades |
+| :--- | :---: | :--- |
+| **Empleado** | `/expenses` | KPIs personales, gráfico colapsable por categoría, modal **+ Nueva Solicitud** con comprobante, filtros por estado/fecha, paginación y exportación Excel/PDF. |
+| **Gerente** | `/approvals` | Tarjetas de presupuesto por área, bandeja de **Solicitudes Pendientes** con alertas de política, pestaña **Historial / Resueltas** y exportación Excel/PDF. |
+| **Administrador** | `/admin` | Edición en vivo de presupuestos, gestión completa de **Usuarios y Roles** (crear, editar, activar/desactivar), **Categorías y Políticas**, **Auditoría Global** y reportes consolidados. |
 
 ```mermaid
 flowchart LR
-    A["Borrador (Draft)"] -->|"Enviar a aprobación"| B["Pendiente (Pending)"]
-    B -->|"Gerente / Admin Aprueba"| C["Aprobada (Approved)"]
-    B -->|"Gerente / Admin Rechaza (motivo obligatorio)"| D["Rechazada (Rejected)"]
-    C -->|"Actualiza en tiempo real"| E["Presupuesto Ejecutado & Auditoría"]
+    A["📝 Borrador (Draft)"] -->|"Enviar a revisión"| B["⏳ Pendiente (Pending)"]
+    B -->|"Gerente / Admin Aprueba"| C["✅ Aprobada (Approved)"]
+    B -->|"Gerente / Admin Rechaza (motivo obligatorio)"| D["❌ Rechazada (Rejected)"]
+    C -->|"Recalcula en vivo"| E["📊 Presupuesto & Auditoría"]
+
+    style A fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    style B fill:#fef3c7,stroke:#d97706,color:#92400e
+    style C fill:#dcfce7,stroke:#10b981,color:#065f46
+    style D fill:#fee2e2,stroke:#ef4444,color:#991b1b
+    style E fill:#dbeafe,stroke:#2563eb,color:#1e40af
 ```
 
 ---
 
-## Estructura del Proyecto
+## 🛠 Stack Tecnológico
+
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Frontend** | Angular 19 (`Standalone Components`, `Signals`, `Reactive Forms`, `HttpInterceptorFn`), TypeScript 5.7, CSS Design Tokens (Modo Claro / Oscuro), ExcelJS, jsPDF |
+| **Backend** | C# / .NET 8 (ASP.NET Core Web API), Entity Framework Core 8, JWT Bearer, BCrypt.Net, Swagger / OpenAPI |
+| **Base de Datos** | Microsoft SQL Server 2022/2025 Express (`ExpenseFlowDb`) |
+
+---
+
+## 🧱 Arquitectura y API
+
+<details>
+<summary><strong>📁 Ver estructura completa del repositorio</strong></summary>
 
 ```text
 expenseflow-erp/
 ├── backend/                          # ASP.NET Core 8 Web API
 │   ├── Controllers/                  # AuthController, ExpensesController, DepartmentsController
 │   ├── Data/                         # AppDbContext (SQL Server) y DbSeeder
-│   ├── DTOs/                         # Records tipados con validaciones DataAnnotations
-│   ├── Migrations/                   # Migraciones EF Core (InitialCreate, Receipts, Categories/IsActive)
+│   ├── DTOs/                         # Records tipados con DataAnnotations
+│   ├── Migrations/                   # Migraciones EF Core versionadas
 │   ├── Models/                       # Department, User, ExpenseRequest, ExpenseCategory
 │   ├── Services/                     # TokenService (JWT HS256)
-│   └── Program.cs                    # DI, EF Core SQL Server, JWT Bearer, CORS y Swagger
+│   └── Program.cs                    # DI, SQL Server, JWT, CORS y Swagger
 └── frontend/                         # Angular 19 SPA
     └── src/app/
         ├── components/               # ToastContainerComponent, ReceiptModalComponent
@@ -76,75 +118,70 @@ expenseflow-erp/
         └── services/                 # AuthService, ExpenseService, ExcelExportService, PdfExportService, ToastService
 ```
 
----
+</details>
 
-## Endpoints Principales de la API
+<details>
+<summary><strong>🔌 Ver endpoints de la API REST (.NET 8)</strong></summary>
 
-| Método | Ruta | Rol | Descripción |
+| Método | Endpoint | Acceso | Descripción |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/health` | Público | Estado del servicio |
-| `POST` | `/api/auth/register` | Público | Registro de colaborador (rol `Employee`) |
-| `POST` | `/api/auth/login` | Público | Inicio de sesión con validación `IsActive` y JWT |
+| `GET` | `/api/health` | Público | Estado de salud de la API |
+| `POST` | `/api/auth/register` | Público | Registro de colaborador (`Employee`) |
+| `POST` | `/api/auth/login` | Público | Login con validación `IsActive` y JWT |
 | `POST` | `/api/auth/demo` | Público | Acceso rápido demo (`Employee`, `Manager`, `Admin`) |
-| `GET` | `/api/departments` | Público | Lista de departamentos y presupuesto mensual |
+| `GET` | `/api/departments` | Público | Departamentos y presupuestos mensuales |
 | `PATCH` | `/api/departments/{id}/budget` | Admin | Actualizar presupuesto mensual |
-| `GET` | `/api/departments/users` | Admin | Directorio de usuarios |
-| `POST` | `/api/departments/users` | Admin | Crear usuario con rol y departamento |
-| `PATCH` | `/api/departments/users/{id}` | Admin | Cambiar rol, departamento o activar/desactivar |
-| `GET` | `/api/departments/categories` | Auth | Catálogo de categorías y límites sugeridos |
-| `POST` / `PATCH` | `/api/departments/categories` | Admin | Crear o actualizar políticas de categoría |
-| `GET` / `POST` | `/api/expenses` | Auth | Listar gastos (por rol) o crear solicitud con comprobante |
+| `GET` / `POST` / `PATCH` | `/api/departments/users` | Admin | Gestión de usuarios, roles y estado |
+| `GET` / `POST` / `PATCH` | `/api/departments/categories` | Auth / Admin | Catálogo y políticas de gasto |
+| `GET` / `POST` | `/api/expenses` | Auth | Listar solicitudes o crear con comprobante |
 | `PATCH` | `/api/expenses/{id}/submit` | Auth | Enviar borrador a aprobación |
-| `PATCH` | `/api/expenses/{id}/review` | Manager/Admin | Aprobar o rechazar solicitud con comentario |
-| `GET` | `/api/expenses/summary` | Manager/Admin | Resumen presupuestario por departamento |
+| `PATCH` | `/api/expenses/{id}/review` | Manager / Admin | Aprobar o rechazar solicitud |
+| `GET` | `/api/expenses/summary` | Manager / Admin | Resumen presupuestario por departamento |
+
+</details>
 
 ---
 
-## Instalación y Ejecución Local
+## 🚀 Instalación Local
 
-### Requisitos
-* [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-* [SQL Server 2022/2025 Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (instancia `SQLEXPRESS`)
-* [Node.js 20+](https://nodejs.org/)
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/HancelE93/Control_Inteligente_De_Gastos.git
-cd Control_Inteligente_De_Gastos
-```
-
-### 2. Base de Datos y Backend (.NET 8)
+> [!TIP]
+> Asegúrate de tener instalados **.NET 8 SDK**, **SQL Server Express** (instancia `SQLEXPRESS`) y **Node.js 20+**.
 
 ```powershell
+# 1. Clonar repositorio
+git clone https://github.com/HancelE93/Control_Inteligente_De_Gastos.git
+cd Control_Inteligente_De_Gastos
+
+# 2. Aplicar migraciones y levantar API .NET 8 (http://localhost:5000)
 cd backend
 dotnet ef database update
 dotnet run --launch-profile http
-```
 
-* **API:** `http://localhost:5000`
-* **Swagger UI:** `http://localhost:5000/swagger`
-
-### 3. Frontend (Angular 19)
-
-```powershell
-cd frontend
+# 3. En otra terminal: instalar dependencias y levantar Angular 19 (http://localhost:4200)
+cd ..\frontend
 npm install
 npm start
 ```
 
-* **Web App:** `http://localhost:4200`
+* **Aplicación Web:** `http://localhost:4200`
+* **Swagger UI (.NET 8):** `http://localhost:5000/swagger`
 
 ---
 
-## Cuentas Demo (1 Clic en `/login`)
+## 🔑 Cuentas Demo
 
-* **Empleado:** `employee@expenseflow.dev` / `Demo1234!`
-* **Gerente:** `manager@expenseflow.dev` / `Demo1234!`
-* **Administrador:** `admin@expenseflow.dev` / `Admin1234!`
+> [!IMPORTANT]
+> En `/login` dispones de botones de **Acceso rápido demo por rol** para ingresar con 1 clic sin escribir credenciales:
+
+| Rol | Correo | Contraseña |
+| :--- | :--- | :--- |
+| **Empleado** | `employee@expenseflow.dev` | `Demo1234!` |
+| **Gerente** | `manager@expenseflow.dev` | `Demo1234!` |
+| **Administrador** | `admin@expenseflow.dev` | `Admin1234!` |
 
 ---
 
-## Capturas de Pantalla *(Opcional para Portafolio)*
+## 📸 Capturas de Pantalla
 
-> Si deseas mostrar vistas previas directamente en GitHub, guarda tus capturas en `docs/screenshots/` (por ejemplo `login.png`, `expenses.png`, `approvals.png`, `admin.png`) y enlázalas aquí con `![Vista](docs/screenshots/login.png)`.
+> [!NOTE]
+> Para incluir vistas previas en tu portafolio, guarda tus capturas en `docs/screenshots/` (`login.png`, `expenses.png`, `approvals.png`, `admin.png`) y enlázalas aquí.
