@@ -7,6 +7,7 @@ import { ExpenseCategoryPolicy, ExpenseRequest } from '../../models/expense.mode
 import { AuthService } from '../../services/auth.service';
 import { ExcelExportService } from '../../services/excel-export.service';
 import { ExpenseService } from '../../services/expense.service';
+import { PdfExportService } from '../../services/pdf-export.service';
 import { ToastService } from '../../services/toast.service';
 
 interface CategorySlice {
@@ -43,6 +44,9 @@ const CATEGORY_COLORS: Record<string, string> = {
           @if (filteredExpenses().length > 0) {
             <button type="button" class="btn btn-outline" (click)="exportExcel()">
               ↓ Exportar Excel
+            </button>
+            <button type="button" class="btn btn-outline" (click)="exportPdf()">
+              ↓ Exportar PDF
             </button>
           }
           <button type="button" class="btn btn-primary" (click)="openNewModal()">
@@ -393,6 +397,7 @@ export class ExpensesComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly expenseService = inject(ExpenseService);
   private readonly excelExport = inject(ExcelExportService);
+  private readonly pdfExport = inject(PdfExportService);
   private readonly toast = inject(ToastService);
 
   readonly formatUsd = formatUsd;
@@ -663,5 +668,15 @@ export class ExpensesComponent implements OnInit {
       'ExpenseFlow_Mis_Gastos'
     );
     this.toast.success('Reporte Excel (.xlsx) descargado.');
+  }
+
+  async exportPdf() {
+    await this.pdfExport.exportExpenses(
+      this.filteredExpenses(),
+      'Mis Solicitudes de Gasto',
+      this.auth.currentUser()?.fullName || 'Empleado',
+      'ExpenseFlow_Mis_Gastos'
+    );
+    this.toast.success('Reporte PDF (.pdf) descargado.');
   }
 }

@@ -12,6 +12,7 @@ import {
 import { AuthService } from '../../services/auth.service';
 import { ExcelExportService } from '../../services/excel-export.service';
 import { ExpenseService } from '../../services/expense.service';
+import { PdfExportService } from '../../services/pdf-export.service';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -31,9 +32,14 @@ import { ToastService } from '../../services/toast.service';
         </div>
 
         @if (summary().length > 0) {
-          <button type="button" class="btn btn-outline" (click)="exportConsolidatedExcel()">
-            ↓ Exportar Excel
-          </button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" (click)="exportConsolidatedExcel()">
+              ↓ Exportar Excel
+            </button>
+            <button type="button" class="btn btn-outline" (click)="exportConsolidatedPdf()">
+              ↓ Exportar PDF
+            </button>
+          </div>
         }
       </div>
 
@@ -418,6 +424,7 @@ export class AdminComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
   private readonly excelExport = inject(ExcelExportService);
+  private readonly pdfExport = inject(PdfExportService);
   private readonly toast = inject(ToastService);
 
   readonly formatUsd = formatUsd;
@@ -622,6 +629,15 @@ export class AdminComponent implements OnInit {
       this.auth.currentUser()?.fullName || 'Administrador'
     );
     this.toast.success('Consolidado Excel (.xlsx) descargado.');
+  }
+
+  async exportConsolidatedPdf() {
+    await this.pdfExport.exportAdminConsolidated(
+      this.summary(),
+      this.auditExpenses(),
+      this.auth.currentUser()?.fullName || 'Administrador'
+    );
+    this.toast.success('Consolidado PDF (.pdf) descargado.');
   }
 
   budgetPercent(dept: DepartmentSummary): number {
