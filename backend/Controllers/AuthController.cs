@@ -64,6 +64,9 @@ public class AuthController : ControllerBase
         if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             return Unauthorized(new { error = "Credenciales inválidas." });
 
+        if (!user.IsActive)
+            return Unauthorized(new { error = "Tu cuenta está desactivada. Contacta al Administrador." });
+
         var token = _tokenService.CreateToken(user);
         return Ok(new AuthResponseDto(token, MapUser(user)));
     }

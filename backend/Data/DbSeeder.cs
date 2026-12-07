@@ -116,6 +116,26 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
+        var demoEmails = new[] { "employee@expenseflow.dev", "manager@expenseflow.dev", "admin@expenseflow.dev" };
+        var inactiveDemos = await db.Users.Where(u => demoEmails.Contains(u.Email) && !u.IsActive).ToListAsync();
+        if (inactiveDemos.Count > 0)
+        {
+            foreach (var u in inactiveDemos) u.IsActive = true;
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.ExpenseCategories.AnyAsync())
+        {
+            db.ExpenseCategories.AddRange(
+                new ExpenseCategory { Name = "Viajes", MaxSuggestedAmount = 800m, RequiresReceipt = true },
+                new ExpenseCategory { Name = "Software", MaxSuggestedAmount = 500m, RequiresReceipt = true },
+                new ExpenseCategory { Name = "Alimentación", MaxSuggestedAmount = 150m, RequiresReceipt = true },
+                new ExpenseCategory { Name = "Equipamiento", MaxSuggestedAmount = 1000m, RequiresReceipt = true },
+                new ExpenseCategory { Name = "Transporte", MaxSuggestedAmount = 200m, RequiresReceipt = false }
+            );
+            await db.SaveChangesAsync();
+        }
+
         // Limpieza de posibles registros de prueba mal escritos
         var typoExpenses = await db.ExpenseRequests
             .Where(e => e.Title.Contains("Clude") || e.Description.Contains("progarmas"))
