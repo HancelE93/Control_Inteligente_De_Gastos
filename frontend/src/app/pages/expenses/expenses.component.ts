@@ -5,6 +5,7 @@ import { ReceiptModalComponent } from '../../components/receipt-modal/receipt-mo
 import { formatUsd, statusLabel } from '../../core/format';
 import { ExpenseCategoryPolicy, ExpenseRequest } from '../../models/expense.model';
 import { AuthService } from '../../services/auth.service';
+import { ExcelExportService } from '../../services/excel-export.service';
 import { ExpenseService } from '../../services/expense.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -40,8 +41,8 @@ const CATEGORY_COLORS: Record<string, string> = {
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           @if (filteredExpenses().length > 0) {
-            <button type="button" class="btn btn-outline" (click)="exportCsv()">
-              ↓ Exportar CSV
+            <button type="button" class="btn btn-outline" (click)="exportExcel()">
+              ↓ Exportar Excel
             </button>
           }
           <button type="button" class="btn btn-primary" (click)="openNewModal()">
@@ -391,6 +392,7 @@ export class ExpensesComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly expenseService = inject(ExpenseService);
+  private readonly excelExport = inject(ExcelExportService);
   private readonly toast = inject(ToastService);
 
   readonly formatUsd = formatUsd;
@@ -653,27 +655,13 @@ export class ExpensesComponent implements OnInit {
     });
   }
 
-  exportCsv() {
-    const rows = [
-      ['Codigo', 'Titulo', 'Categoria', 'Departamento', 'Monto', 'Estado', 'Fecha'],
-      ...this.filteredExpenses().map((e) => [
-        e.requestCode,
-        `"${e.title.replace(/"/g, '""')}"`,
-        e.category,
-        e.departmentName,
-        e.amount.toFixed(2),
-        e.status,
-        e.expenseDate.split('T')[0],
-      ]),
-    ];
-    const csv = rows.map((r) => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `expenseflow-reporte-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    this.toast.success('Reporte CSV exportado.');
+  async exportExcel() {
+    await this.excelExport.exportExpenses(
+      this.filteredExpenses(),
+      'Mis Solicitudes de Gasto',
+      this.auth.currentUser()?.fullName || 'Empleado',
+      'ExpenseFlow_Mis_Gastos'
+    );
+    this.toast.success('Reporte Excel (.xlsx) descargado.');
   }
 }

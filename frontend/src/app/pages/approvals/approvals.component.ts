@@ -8,6 +8,8 @@ import {
   ExpenseCategoryPolicy,
   ExpenseRequest,
 } from '../../models/expense.model';
+import { AuthService } from '../../services/auth.service';
+import { ExcelExportService } from '../../services/excel-export.service';
 import { ExpenseService } from '../../services/expense.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -28,8 +30,8 @@ import { ToastService } from '../../services/toast.service';
         </div>
 
         @if (resolvedExpenses().length > 0) {
-          <button type="button" class="btn btn-outline" (click)="exportResolvedCsv()">
-            ↓ Exportar CSV Resueltas
+          <button type="button" class="btn btn-outline" (click)="exportResolvedExcel()">
+            ↓ Exportar Excel
           </button>
         }
       </div>
@@ -299,7 +301,9 @@ import { ToastService } from '../../services/toast.service';
   `,
 })
 export class ApprovalsComponent implements OnInit {
+  private readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
+  private readonly excelExport = inject(ExcelExportService);
   private readonly toast = inject(ToastService);
 
   readonly formatUsd = formatUsd;
@@ -424,30 +428,14 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
-  exportResolvedCsv() {
-    const rows = [
-      ['Codigo', 'Empleado', 'Departamento', 'Categoria', 'Titulo', 'Monto', 'Estado', 'RevisadoPor', 'Comentario'],
-      ...this.filteredResolved().map((e) => [
-        e.requestCode,
-        `"${e.employeeName.replace(/"/g, '""')}"`,
-        e.departmentName,
-        e.category,
-        `"${e.title.replace(/"/g, '""')}"`,
-        e.amount.toFixed(2),
-        statusLabel(e.status),
-        `"${(e.reviewedByName || '').replace(/"/g, '""')}"`,
-        `"${(e.reviewComment || '').replace(/"/g, '""')}"`,
-      ]),
-    ];
-    const csv = rows.map((r) => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `expenseflow-resueltas-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    this.toast.success('Reporte de resueltas exportado.');
+  async exportResolvedExcel() {
+    await this.excelExport.exportExpenses(
+      this.filteredResolved(),
+      'Historial de Aprobaciones y Rechazos',
+      this.auth.currentUser()?.fullName || 'Gerente',
+      'ExpenseFlow_Aprobaciones'
+    );
+    this.toast.success('Reporte Excel (.xlsx) descargado.');
   }
 
   availableBudget(dept: DepartmentSummary): number {

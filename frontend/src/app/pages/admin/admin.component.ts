@@ -10,6 +10,7 @@ import {
   UserRole,
 } from '../../models/expense.model';
 import { AuthService } from '../../services/auth.service';
+import { ExcelExportService } from '../../services/excel-export.service';
 import { ExpenseService } from '../../services/expense.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -30,8 +31,8 @@ import { ToastService } from '../../services/toast.service';
         </div>
 
         @if (summary().length > 0) {
-          <button type="button" class="btn btn-outline" (click)="exportConsolidatedCsv()">
-            ↓ Exportar Consolidado CSV
+          <button type="button" class="btn btn-outline" (click)="exportConsolidatedExcel()">
+            ↓ Exportar Excel
           </button>
         }
       </div>
@@ -416,6 +417,7 @@ import { ToastService } from '../../services/toast.service';
 export class AdminComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
+  private readonly excelExport = inject(ExcelExportService);
   private readonly toast = inject(ToastService);
 
   readonly formatUsd = formatUsd;
@@ -613,27 +615,13 @@ export class AdminComponent implements OnInit {
       });
   }
 
-  exportConsolidatedCsv() {
-    const rows = [
-      ['Departamento', 'PresupuestoMensual', 'Aprobado', 'Pendiente', 'Disponible', 'TotalSolicitudes'],
-      ...this.summary().map((d) => [
-        d.departmentName,
-        d.monthlyBudget.toFixed(2),
-        d.approvedAmount.toFixed(2),
-        d.pendingAmount.toFixed(2),
-        Math.max(0, d.monthlyBudget - d.approvedAmount).toFixed(2),
-        String(d.totalRequests),
-      ]),
-    ];
-    const csv = rows.map((r) => r.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `expenseflow-consolidado-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    this.toast.success('Consolidado por departamento exportado.');
+  async exportConsolidatedExcel() {
+    await this.excelExport.exportAdminConsolidated(
+      this.summary(),
+      this.auditExpenses(),
+      this.auth.currentUser()?.fullName || 'Administrador'
+    );
+    this.toast.success('Consolidado Excel (.xlsx) descargado.');
   }
 
   budgetPercent(dept: DepartmentSummary): number {
