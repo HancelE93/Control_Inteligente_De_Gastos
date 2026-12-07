@@ -30,7 +30,7 @@ type LoadingAction = UserRole | 'form' | null;
 
           <div class="value-grid">
             <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
-              <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--badge-role-bg); color: var(--badge-role-fg); border: 1px solid var(--badge-role-border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                   <polyline points="14 2 14 8 20 8"/>
@@ -47,7 +47,7 @@ type LoadingAction = UserRole | 'form' | null;
             </div>
 
             <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
-              <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-approved-bg); color: var(--badge-approved-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--badge-approved-bg); color: var(--badge-approved-fg); border: 1px solid var(--badge-approved-border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="m9 12 2 2 4-4"/>
@@ -62,7 +62,7 @@ type LoadingAction = UserRole | 'form' | null;
             </div>
 
             <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
-              <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-pending-bg); color: var(--badge-pending-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--badge-pending-bg); color: var(--badge-pending-fg); border: 1px solid var(--badge-pending-border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
                   <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
@@ -78,7 +78,7 @@ type LoadingAction = UserRole | 'form' | null;
             </div>
 
             <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
-              <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: var(--badge-role-bg); color: var(--badge-role-fg); border: 1px solid var(--badge-role-border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M3 3v18h18"/>
                   <path d="m19 9-5 5-4-4-3 3"/>
@@ -94,7 +94,7 @@ type LoadingAction = UserRole | 'form' | null;
           </div>
         </section>
 
-        <section class="card" style="padding: 24px 28px;">
+        <section class="card card-accent-top" style="padding: 26px 28px;">
           <h2 style="margin: 0 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">
             {{ isRegister() ? 'Crear cuenta corporativa' : 'Iniciar sesión' }}
           </h2>
