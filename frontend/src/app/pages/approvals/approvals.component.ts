@@ -31,9 +31,10 @@ import { ExpenseService } from '../../services/expense.service';
                   / {{ dept.monthlyBudget | currency:'USD':'symbol':'1.0-0' }}
                 </span>
               </div>
-              <div style="margin-top: 8px; height: 6px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+              <div style="margin-top: 8px; height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
                 <div
-                  style="height: 100%; background: var(--primary);"
+                  style="height: 100%; transition: width 0.3s ease;"
+                  [style.background]="budgetColor(dept)"
                   [style.width.%]="budgetPercent(dept)"
                 ></div>
               </div>
@@ -158,5 +159,12 @@ export class ApprovalsComponent implements OnInit {
   budgetPercent(dept: DepartmentSummary): number {
     if (!dept.monthlyBudget) return 0;
     return Math.min(100, Math.round((dept.approvedAmount / dept.monthlyBudget) * 100));
+  }
+
+  budgetColor(dept: DepartmentSummary): string {
+    const pct = this.budgetPercent(dept);
+    if (pct >= 90) return '#ef4444';
+    if (pct >= 70) return '#f59e0b';
+    return '#10b981';
   }
 }
