@@ -14,8 +14,6 @@ type LoadingAction = UserRole | 'form' | null;
   imports: [CommonModule, ReactiveFormsModule],
   template: `
     <div class="login-stage">
-      <div class="login-ambient"></div>
-
       <div class="login-split">
         <section style="display: flex; flex-direction: column; gap: 20px;">
           <div>
@@ -111,6 +109,7 @@ type LoadingAction = UserRole | 'form' | null;
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
               <button
                 type="button"
+                translate="no"
                 class="btn btn-outline"
                 style="padding: 9px 8px; font-size: 12px;"
                 [disabled]="isLoading()"
@@ -123,6 +122,7 @@ type LoadingAction = UserRole | 'form' | null;
               </button>
               <button
                 type="button"
+                translate="no"
                 class="btn btn-outline"
                 style="padding: 9px 8px; font-size: 12px;"
                 [disabled]="isLoading()"
@@ -135,6 +135,7 @@ type LoadingAction = UserRole | 'form' | null;
               </button>
               <button
                 type="button"
+                translate="no"
                 class="btn btn-outline"
                 style="padding: 9px 8px; font-size: 12px;"
                 [disabled]="isLoading()"
