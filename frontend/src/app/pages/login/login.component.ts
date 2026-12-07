@@ -13,7 +13,7 @@ type LoadingAction = UserRole | 'form' | null;
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="login-stage">
+    <div class="login-stage" style="flex-direction: column; justify-content: center;">
       <div class="login-split">
         <section style="display: flex; flex-direction: column; gap: 20px;">
           <div>
@@ -29,7 +29,7 @@ type LoadingAction = UserRole | 'form' | null;
           </div>
 
           <div class="value-grid">
-            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
+            <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -46,7 +46,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
+            <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-approved-bg); color: var(--badge-approved-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -61,7 +61,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
+            <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-pending-bg); color: var(--badge-pending-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
@@ -77,7 +77,7 @@ type LoadingAction = UserRole | 'form' | null;
               </span>
             </div>
 
-            <div class="card" style="padding: 16px; height: 100%; display: flex; flex-direction: column;">
+            <div class="card feature-card" style="padding: 18px; height: 100%; display: flex; flex-direction: column;">
               <div style="width: 34px; height: 34px; border-radius: 9px; background: var(--badge-role-bg); color: var(--badge-role-fg); display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M3 3v18h18"/>
@@ -294,6 +294,10 @@ type LoadingAction = UserRole | 'form' | null;
           </p>
         </section>
       </div>
+
+      <footer style="margin-top: 8px; padding: 12px 16px; text-align: center; font-size: 12px; color: var(--text-muted);">
+        ExpenseFlow ERP • Angular 19 &amp; .NET 8
+      </footer>
     </div>
   `,
 })

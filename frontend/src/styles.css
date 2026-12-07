@@ -1,33 +1,40 @@
 :root {
-  --bg: #eef2f7;
-  --surface: rgba(255, 255, 255, 0.92);
+  --bg: #f4f7fb;
+  --surface: #ffffff;
   --surface-muted: #f8fafc;
   --border: #cbd5e1;
-  --border-subtle: #cbd5e1;
+  --border-subtle: #e2e8f0;
   --text: #0f172a;
   --text-muted: #475569;
   --placeholder: #94a3b8;
   --primary: #2563eb;
+  --primary-gradient: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   --primary-hover: #1d4ed8;
   --primary-fg: #ffffff;
+  --primary-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.4);
   --focus-ring: rgba(37, 99, 235, 0.25);
-  --glow-primary: rgba(37, 99, 235, 0.14);
-  --glow-accent: rgba(16, 185, 129, 0.12);
+  --glow-primary: rgba(37, 99, 235, 0.16);
+  --glow-accent: rgba(16, 185, 129, 0.14);
 
   --radius-card: 16px;
   --radius-control: 10px;
-  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
 
-  --badge-pending-bg: rgba(245, 158, 11, 0.18);
+  --badge-pending-bg: #fef3c7;
   --badge-pending-fg: #92400e;
-  --badge-approved-bg: rgba(16, 185, 129, 0.18);
+  --badge-pending-border: #fde68a;
+  --badge-approved-bg: #d1fae5;
   --badge-approved-fg: #065f46;
-  --badge-rejected-bg: rgba(239, 68, 68, 0.16);
+  --badge-approved-border: #a7f3d0;
+  --badge-rejected-bg: #fee2e2;
   --badge-rejected-fg: #991b1b;
-  --badge-draft-bg: rgba(100, 116, 139, 0.16);
+  --badge-rejected-border: #fecaca;
+  --badge-draft-bg: #f1f5f9;
   --badge-draft-fg: #334155;
-  --badge-role-bg: rgba(37, 99, 235, 0.15);
+  --badge-draft-border: #cbd5e1;
+  --badge-role-bg: #dbeafe;
   --badge-role-fg: #1e40af;
+  --badge-role-border: #bfdbfe;
 }
 
 html.dark {
@@ -40,8 +47,10 @@ html.dark {
   --text-muted: #a1a1aa;
   --placeholder: #71717a;
   --primary: #3b82f6;
+  --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
   --primary-hover: #2563eb;
   --primary-fg: #ffffff;
+  --primary-shadow: 0 8px 20px -6px rgba(59, 130, 246, 0.45);
   --focus-ring: rgba(59, 130, 246, 0.35);
   --glow-primary: rgba(37, 99, 235, 0.16);
   --glow-accent: rgba(16, 185, 129, 0.12);
@@ -49,14 +58,19 @@ html.dark {
 
   --badge-pending-bg: rgba(245, 158, 11, 0.16);
   --badge-pending-fg: #fbbf24;
+  --badge-pending-border: rgba(245, 158, 11, 0.3);
   --badge-approved-bg: rgba(16, 185, 129, 0.16);
   --badge-approved-fg: #34d399;
+  --badge-approved-border: rgba(16, 185, 129, 0.3);
   --badge-rejected-bg: rgba(239, 68, 68, 0.16);
   --badge-rejected-fg: #f87171;
+  --badge-rejected-border: rgba(239, 68, 68, 0.3);
   --badge-draft-bg: rgba(161, 161, 170, 0.16);
   --badge-draft-fg: #a1a1aa;
+  --badge-draft-border: rgba(161, 161, 170, 0.28);
   --badge-role-bg: rgba(59, 130, 246, 0.18);
   --badge-role-fg: #93c5fd;
+  --badge-role-border: rgba(59, 130, 246, 0.32);
 }
 
 * {
@@ -168,12 +182,18 @@ body {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-gradient);
   color: var(--primary-fg);
+  box-shadow: var(--primary-shadow);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .btn-outline {
@@ -241,26 +261,41 @@ body {
 .badge-pending {
   background: var(--badge-pending-bg);
   color: var(--badge-pending-fg);
+  border: 1px solid var(--badge-pending-border);
 }
 
 .badge-approved {
   background: var(--badge-approved-bg);
   color: var(--badge-approved-fg);
+  border: 1px solid var(--badge-approved-border);
 }
 
 .badge-rejected {
   background: var(--badge-rejected-bg);
   color: var(--badge-rejected-fg);
+  border: 1px solid var(--badge-rejected-border);
 }
 
 .badge-draft {
   background: var(--badge-draft-bg);
   color: var(--badge-draft-fg);
+  border: 1px solid var(--badge-draft-border);
 }
 
 .badge-role {
   background: var(--badge-role-bg);
   color: var(--badge-role-fg);
+  border: 1px solid var(--badge-role-border);
+}
+
+.feature-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--badge-role-border);
+  box-shadow: 0 16px 32px -10px rgba(37, 99, 235, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
 }
 
 .alert-error {
