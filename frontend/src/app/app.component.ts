@@ -1,12 +1,19 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ToastContainerComponent } from './components/toast-container/toast-container.component';
 import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [
+    CommonModule,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    ToastContainerComponent,
+  ],
   template: `
     <div style="min-height: 100vh; display: flex; flex-direction: column;">
       <header style="position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border-subtle);">
@@ -80,6 +87,7 @@ import { AuthService } from './services/auth.service';
       <main style="flex: 1;">
         <router-outlet />
       </main>
+      <app-toast-container />
     </div>
   `,
   styles: [

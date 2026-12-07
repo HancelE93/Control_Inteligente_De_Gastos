@@ -2,14 +2,31 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ReceiptModalComponent } from '../../components/receipt-modal/receipt-modal.component';
 import { ExpenseRequest } from '../../models/expense.model';
 import { AuthService } from '../../services/auth.service';
 import { ExpenseService } from '../../services/expense.service';
+import { ToastService } from '../../services/toast.service';
+
+interface CategorySlice {
+  category: string;
+  amount: number;
+  percent: number;
+  color: string;
+}
+
+const CATEGORY_COLORS: Record<string, string> = {
+  Viajes: '#3b82f6',
+  Software: '#8b5cf6',
+  Alimentación: '#10b981',
+  Equipamiento: '#f59e0b',
+  Transporte: '#06b6d4',
+};
 
 @Component({
   selector: 'app-expenses',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, ReceiptModalComponent],
   template: `
     <div class="container">
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
@@ -31,7 +48,13 @@ import { ExpenseService } from '../../services/expense.service';
         </div>
       </div>
 
-      @if (!loading() && allExpenses().length > 0) {
+      @if (loading()) {
+        <div class="kpi-grid">
+          <div class="skeleton" style="height: 92px;"></div>
+          <div class="skeleton" style="height: 92px;"></div>
+          <div class="skeleton" style="height: 92px;"></div>
+        </div>
+      } @else if (allExpenses().length > 0) {
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-label">Total Solicitudes</div>
@@ -50,6 +73,37 @@ import { ExpenseService } from '../../services/expense.service';
             </div>
           </div>
         </div>
+
+        <div class="card" style="margin-bottom: 22px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 14px; font-weight: 700;">
+              Distribución de Gastos por Categoría
+            </h2>
+            <span class="tabular-nums" style="font-size: 12px; color: var(--text-muted);">
+              Total registrado: <strong>{{ grandTotal() | currency:'USD':'symbol':'1.2-2' }}</strong>
+            </span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            @for (cat of categoryBreakdown(); track cat.category) {
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                  <span style="font-weight: 600;">{{ cat.category }}</span>
+                  <span class="tabular-nums" style="color: var(--text-muted);">
+                    {{ cat.amount | currency:'USD':'symbol':'1.2-2' }} ({{ cat.percent }}%)
+                  </span>
+                </div>
+                <div style="height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+                  <div
+                    style="height: 100%; border-radius: 999px; transition: width 0.35s ease;"
+                    [style.width.%]="cat.percent"
+                    [style.background]="cat.color"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
       }
 
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
@@ -60,21 +114,34 @@ import { ExpenseService } from '../../services/expense.service';
               class="btn"
               [class.btn-primary]="filterStatus() === s.value"
               [class.btn-outline]="filterStatus() !== s.value"
-              (click)="filterStatus.set(s.value)"
+              (click)="setStatus(s.value)"
             >
               {{ s.label }}
             </button>
           }
         </div>
 
-        <input
-          class="input"
-          style="max-width: 270px;"
-          type="text"
-          [ngModel]="search()"
-          (ngModelChange)="search.set($event)"
-          placeholder="Buscar por código, título o categoría..."
-        />
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <select
+            class="input"
+            style="width: auto; min-width: 145px; font-size: 13px; padding: 8px 10px;"
+            [ngModel]="dateRange()"
+            (ngModelChange)="setDateRange($event)"
+          >
+            <option value="all">Todas las fechas</option>
+            <option value="thisMonth">Este mes</option>
+            <option value="lastMonth">Mes pasado</option>
+          </select>
+
+          <input
+            class="input"
+            style="width: 230px; font-size: 13px; padding: 8px 12px;"
+            type="text"
+            [ngModel]="search()"
+            (ngModelChange)="setSearch($event)"
+            placeholder="Buscar código, título..."
+          />
+        </div>
       </div>
 
       @if (error()) {
@@ -93,13 +160,13 @@ import { ExpenseService } from '../../services/expense.service';
         <div class="card" style="text-align: center; padding: 48px;">
           <p style="margin: 0 0 6px; font-weight: 700;">No hay solicitudes con ese criterio</p>
           <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);">
-            Prueba cambiando el filtro de estado o registra una nueva solicitud.
+            Prueba cambiando los filtros de fecha o estado, o registra una nueva solicitud.
           </p>
           <a routerLink="/expenses/new" class="btn btn-primary">Crear nueva solicitud</a>
         </div>
       } @else {
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          @for (item of filteredExpenses(); track item.id) {
+          @for (item of paginatedExpenses(); track item.id) {
             <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;">
               <div style="flex: 1; min-width: 240px;">
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px;">
@@ -139,7 +206,15 @@ import { ExpenseService } from '../../services/expense.service';
                   Fecha: {{ item.expenseDate | date:'dd/MM/yyyy' }}
                 </div>
 
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    style="padding: 6px 10px; font-size: 12px;"
+                    (click)="selectedReceipt.set(item)"
+                  >
+                    Ver comprobante
+                  </button>
                   @if (item.status === 'Draft') {
                     <button type="button" class="btn btn-primary" (click)="submitDraft(item.id)">
                       Enviar a aprobación
@@ -155,26 +230,80 @@ import { ExpenseService } from '../../services/expense.service';
             </div>
           }
         </div>
+
+        @if (totalPages() > 1) {
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 13px;">
+            <span style="color: var(--text-muted);">
+              Página <strong>{{ currentPage() }}</strong> de <strong>{{ totalPages() }}</strong>
+              ({{ filteredExpenses().length }} registros)
+            </span>
+            <div style="display: flex; gap: 8px;">
+              <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="currentPage() === 1"
+                (click)="currentPage.set(currentPage() - 1)"
+              >
+                ← Anterior
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="currentPage() === totalPages()"
+                (click)="currentPage.set(currentPage() + 1)"
+              >
+                Siguiente →
+              </button>
+            </div>
+          </div>
+        }
       }
+
+      <app-receipt-modal
+        [expense]="selectedReceipt()"
+        (closed)="selectedReceipt.set(null)"
+      />
     </div>
   `,
 })
 export class ExpensesComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
+  private readonly toast = inject(ToastService);
 
   readonly allExpenses = signal<ExpenseRequest[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly filterStatus = signal('All');
+  readonly dateRange = signal<'all' | 'thisMonth' | 'lastMonth'>('all');
   readonly search = signal('');
+  readonly currentPage = signal(1);
+  readonly pageSize = 5;
+  readonly selectedReceipt = signal<ExpenseRequest | null>(null);
 
   readonly filteredExpenses = computed(() => {
     const status = this.filterStatus();
+    const range = this.dateRange();
     const term = this.search().trim().toLowerCase();
+    const now = new Date();
 
     return this.allExpenses().filter((e) => {
       if (status !== 'All' && e.status !== status) return false;
+
+      if (range !== 'all') {
+        const d = new Date(e.expenseDate);
+        if (range === 'thisMonth') {
+          if (d.getMonth() !== now.getMonth() || d.getFullYear() !== now.getFullYear()) {
+            return false;
+          }
+        } else if (range === 'lastMonth') {
+          const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          if (d.getMonth() !== prev.getMonth() || d.getFullYear() !== prev.getFullYear()) {
+            return false;
+          }
+        }
+      }
+
       if (!term) return true;
       return (
         e.title.toLowerCase().includes(term) ||
@@ -182,6 +311,15 @@ export class ExpensesComponent implements OnInit {
         e.category.toLowerCase().includes(term)
       );
     });
+  });
+
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredExpenses().length / this.pageSize))
+  );
+
+  readonly paginatedExpenses = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.filteredExpenses().slice(start, start + this.pageSize);
   });
 
   readonly approvedTotal = computed(() =>
@@ -196,6 +334,29 @@ export class ExpensesComponent implements OnInit {
       .reduce((sum, e) => sum + e.amount, 0)
   );
 
+  readonly grandTotal = computed(() =>
+    this.allExpenses().reduce((sum, e) => sum + e.amount, 0)
+  );
+
+  readonly categoryBreakdown = computed<CategorySlice[]>(() => {
+    const total = this.grandTotal();
+    if (total === 0) return [];
+
+    const map = new Map<string, number>();
+    for (const e of this.allExpenses()) {
+      map.set(e.category, (map.get(e.category) || 0) + e.amount);
+    }
+
+    return Array.from(map.entries())
+      .map(([category, amount]) => ({
+        category,
+        amount,
+        percent: Math.round((amount / total) * 100),
+        color: CATEGORY_COLORS[category] || '#64748b',
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  });
+
   readonly statuses = [
     { label: 'Todas', value: 'All' },
     { label: 'Pendientes', value: 'Pending' },
@@ -206,6 +367,21 @@ export class ExpensesComponent implements OnInit {
 
   ngOnInit() {
     this.load();
+  }
+
+  setStatus(status: string) {
+    this.filterStatus.set(status);
+    this.currentPage.set(1);
+  }
+
+  setDateRange(range: 'all' | 'thisMonth' | 'lastMonth') {
+    this.dateRange.set(range);
+    this.currentPage.set(1);
+  }
+
+  setSearch(val: string) {
+    this.search.set(val);
+    this.currentPage.set(1);
   }
 
   load() {
@@ -229,8 +405,9 @@ export class ExpensesComponent implements OnInit {
         this.allExpenses.update((list) =>
           list.map((e) => (e.id === id ? updated : e))
         );
+        this.toast.success('Borrador enviado a aprobación.');
       },
-      error: (err) => this.error.set(err?.error?.error || 'No se pudo enviar'),
+      error: (err) => this.toast.error(err?.error?.error || 'No se pudo enviar'),
     });
   }
 
@@ -243,9 +420,11 @@ export class ExpensesComponent implements OnInit {
     if (!window.confirm(message)) return;
 
     this.expenseService.deleteExpense(item.id).subscribe({
-      next: () =>
-        this.allExpenses.update((list) => list.filter((e) => e.id !== item.id)),
-      error: (err) => this.error.set(err?.error?.error || 'No se pudo eliminar'),
+      next: () => {
+        this.allExpenses.update((list) => list.filter((e) => e.id !== item.id));
+        this.toast.info(`Solicitud ${item.requestCode} eliminada.`);
+      },
+      error: (err) => this.toast.error(err?.error?.error || 'No se pudo eliminar'),
     });
   }
 
@@ -270,6 +449,7 @@ export class ExpensesComponent implements OnInit {
     a.download = `expenseflow-reporte-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    this.toast.success('Reporte CSV exportado.');
   }
 
   statusLabel(status: string): string {

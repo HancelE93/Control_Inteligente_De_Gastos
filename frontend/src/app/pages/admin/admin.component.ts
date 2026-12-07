@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminUser, DepartmentSummary } from '../../models/expense.model';
 import { ExpenseService } from '../../services/expense.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-admin',
@@ -25,31 +26,72 @@ import { ExpenseService } from '../../services/expense.service';
         </div>
       }
 
-      @if (savedMsg()) {
-        <div
-          class="card"
-          style="margin-bottom: 16px; border-color: rgba(16,185,129,0.4); background: var(--badge-approved-bg); color: var(--badge-approved-fg); padding: 12px 16px; font-size: 13px; font-weight: 600;"
-        >
-          {{ savedMsg() }}
+      @if (loading()) {
+        <div class="kpi-grid">
+          <div class="skeleton" style="height: 92px;"></div>
+          <div class="skeleton" style="height: 92px;"></div>
+          <div class="skeleton" style="height: 92px;"></div>
         </div>
-      }
-
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">Presupuesto Global</div>
-          <div class="kpi-value">{{ totalBudget() | currency:'USD':'symbol':'1.0-0' }}</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Ejecutado (Aprobado)</div>
-          <div class="kpi-value" style="color: var(--badge-approved-fg);">
-            {{ totalApproved() | currency:'USD':'symbol':'1.2-2' }}
+      } @else {
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Presupuesto Global</div>
+            <div class="kpi-value">{{ totalBudget() | currency:'USD':'symbol':'1.0-0' }}</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Ejecutado (Aprobado)</div>
+            <div class="kpi-value" style="color: var(--badge-approved-fg);">
+              {{ totalApproved() | currency:'USD':'symbol':'1.2-2' }}
+            </div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Usuarios Activos</div>
+            <div class="kpi-value">{{ users().length }}</div>
           </div>
         </div>
-        <div class="card">
-          <div class="kpi-label">Usuarios Activos</div>
-          <div class="kpi-value">{{ users().length }}</div>
-        </div>
-      </div>
+
+        @if (summary().length > 0) {
+          <div class="card" style="margin-bottom: 26px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+              <h2 style="margin: 0; font-size: 15px; font-weight: 700;">
+                Comparativo Ejecutivo: Asignado vs. Ejecutado
+              </h2>
+              <div style="display: flex; gap: 14px; font-size: 11px; color: var(--text-muted);">
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                  <span style="width: 10px; height: 10px; border-radius: 3px; background: var(--border);"></span>
+                  Asignado
+                </span>
+                <span style="display: inline-flex; align-items: center; gap: 5px;">
+                  <span style="width: 10px; height: 10px; border-radius: 3px; background: #10b981;"></span>
+                  Ejecutado
+                </span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              @for (dept of summary(); track dept.departmentId) {
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;">
+                    <span style="font-weight: 700;">{{ dept.departmentName }}</span>
+                    <span class="tabular-nums" style="color: var(--text-muted);">
+                      {{ dept.approvedAmount | currency:'USD':'symbol':'1.2-2' }} /
+                      {{ dept.monthlyBudget | currency:'USD':'symbol':'1.0-0' }}
+                      ({{ budgetPercent(dept) }}%)
+                    </span>
+                  </div>
+                  <div style="height: 10px; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--border-subtle); overflow: hidden;">
+                    <div
+                      style="height: 100%; border-radius: 999px; transition: width 0.4s ease;"
+                      [style.width.%]="budgetPercent(dept)"
+                      [style.background]="budgetColor(dept)"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
 
       <h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 700;">
         Presupuestos por Departamento
@@ -57,8 +99,8 @@ import { ExpenseService } from '../../services/expense.service';
 
       @if (loading()) {
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 28px;">
-          <div class="skeleton" style="height: 150px;"></div>
-          <div class="skeleton" style="height: 150px;"></div>
+          <div class="skeleton" style="height: 170px;"></div>
+          <div class="skeleton" style="height: 170px;"></div>
         </div>
       } @else {
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 28px;">
@@ -66,12 +108,26 @@ import { ExpenseService } from '../../services/expense.service';
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                 <strong style="font-size: 15px;">{{ dept.departmentName }}</strong>
-                <span class="badge badge-role">{{ dept.totalRequests }} sol.</span>
+                <span
+                  class="badge tabular-nums"
+                  [style.background]="budgetColor(dept) + '22'"
+                  [style.color]="budgetColor(dept)"
+                >
+                  {{ budgetPercent(dept) }}% usado
+                </span>
               </div>
 
-              <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;" class="tabular-nums">
-                Ejecutado: <strong>{{ dept.approvedAmount | currency:'USD':'symbol':'1.2-2' }}</strong> •
+              <div class="tabular-nums" style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                Ejecutado: <strong style="color: var(--text);">{{ dept.approvedAmount | currency:'USD':'symbol':'1.2-2' }}</strong> •
                 Pendiente: <strong>{{ dept.pendingAmount | currency:'USD':'symbol':'1.2-2' }}</strong>
+              </div>
+
+              <div style="margin-bottom: 12px; height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+                <div
+                  style="height: 100%; border-radius: 999px; transition: width 0.4s ease;"
+                  [style.width.%]="budgetPercent(dept)"
+                  [style.background]="budgetColor(dept)"
+                ></div>
               </div>
 
               <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
@@ -134,12 +190,12 @@ import { ExpenseService } from '../../services/expense.service';
 })
 export class AdminComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
+  private readonly toast = inject(ToastService);
 
   readonly summary = signal<DepartmentSummary[]>([]);
   readonly users = signal<AdminUser[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
-  readonly savedMsg = signal('');
   readonly savingId = signal<string | null>(null);
   readonly budgetInputs: Record<string, number> = {};
 
@@ -157,6 +213,7 @@ export class AdminComponent implements OnInit {
 
   load() {
     this.loading.set(true);
+    this.error.set('');
     this.expenseService.getSummary().subscribe({
       next: (data) => {
         this.summary.set(data);
@@ -179,13 +236,11 @@ export class AdminComponent implements OnInit {
   saveBudget(deptId: string) {
     const val = Number(this.budgetInputs[deptId]);
     if (Number.isNaN(val) || val < 0) {
-      this.error.set('Ingresa un presupuesto válido mayor o igual a 0.');
+      this.toast.error('Ingresa un presupuesto válido mayor o igual a 0.');
       return;
     }
 
     this.savingId.set(deptId);
-    this.error.set('');
-    this.savedMsg.set('');
 
     this.expenseService.updateDepartmentBudget(deptId, val).subscribe({
       next: (updated) => {
@@ -196,16 +251,26 @@ export class AdminComponent implements OnInit {
               : d
           )
         );
-        this.savedMsg.set(
-          `Presupuesto de ${updated.name} actualizado correctamente.`
-        );
+        this.toast.success(`Presupuesto de ${updated.name} actualizado.`);
         this.savingId.set(null);
       },
       error: (err) => {
-        this.error.set(err?.error?.error || 'No se pudo actualizar el presupuesto');
+        this.toast.error(err?.error?.error || 'No se pudo actualizar el presupuesto');
         this.savingId.set(null);
       },
     });
+  }
+
+  budgetPercent(dept: DepartmentSummary): number {
+    if (!dept.monthlyBudget) return 0;
+    return Math.min(100, Math.round((dept.approvedAmount / dept.monthlyBudget) * 100));
+  }
+
+  budgetColor(dept: DepartmentSummary): string {
+    const pct = this.budgetPercent(dept);
+    if (pct >= 90) return '#ef4444';
+    if (pct >= 75) return '#f59e0b';
+    return '#10b981';
   }
 
   roleLabel(role: string): string {

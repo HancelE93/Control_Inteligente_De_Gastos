@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ReceiptModalComponent } from '../../components/receipt-modal/receipt-modal.component';
 import { DepartmentSummary, ExpenseRequest } from '../../models/expense.model';
 import { ExpenseService } from '../../services/expense.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReceiptModalComponent],
   template: `
     <div class="container">
       <div style="margin-bottom: 22px;">
@@ -23,6 +25,7 @@ import { ExpenseService } from '../../services/expense.service';
         <div class="kpi-grid">
           <div class="skeleton" style="height: 120px;"></div>
           <div class="skeleton" style="height: 120px;"></div>
+          <div class="skeleton" style="height: 120px;"></div>
         </div>
       } @else if (summary().length > 0) {
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-bottom: 26px;">
@@ -30,7 +33,13 @@ import { ExpenseService } from '../../services/expense.service';
             <div class="card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="font-size: 14px; font-weight: 700;">{{ dept.departmentName }}</span>
-                <span class="badge badge-role">{{ budgetPercent(dept) }}% usado</span>
+                <span
+                  class="badge tabular-nums"
+                  [style.background]="budgetColor(dept) + '22'"
+                  [style.color]="budgetColor(dept)"
+                >
+                  {{ budgetPercent(dept) }}% usado
+                </span>
               </div>
 
               <div class="tabular-nums" style="margin-top: 10px; font-size: 20px; font-weight: 800;">
@@ -40,9 +49,9 @@ import { ExpenseService } from '../../services/expense.service';
                 </span>
               </div>
 
-              <div style="margin-top: 8px; height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+              <div style="margin-top: 8px; height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
                 <div
-                  style="height: 100%; transition: width 0.3s ease;"
+                  style="height: 100%; border-radius: 999px; transition: width 0.4s ease;"
                   [style.background]="budgetColor(dept)"
                   [style.width.%]="budgetPercent(dept)"
                 ></div>
@@ -106,13 +115,21 @@ import { ExpenseService } from '../../services/expense.service';
                   }
                 </div>
 
-                <div style="text-align: right;">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
                   <div class="tabular-nums" style="font-size: 22px; font-weight: 800;">
                     {{ item.amount | currency:'USD':'symbol':'1.2-2' }}
                   </div>
                   <div style="font-size: 11px; color: var(--text-muted);">
                     {{ item.category }} • {{ item.expenseDate | date:'dd/MM/yyyy' }}
                   </div>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    style="padding: 5px 10px; font-size: 11px;"
+                    (click)="selectedReceipt.set(item)"
+                  >
+                    Ver comprobante
+                  </button>
                 </div>
               </div>
 
@@ -152,17 +169,24 @@ import { ExpenseService } from '../../services/expense.service';
           }
         </div>
       }
+
+      <app-receipt-modal
+        [expense]="selectedReceipt()"
+        (closed)="selectedReceipt.set(null)"
+      />
     </div>
   `,
 })
 export class ApprovalsComponent implements OnInit {
   private readonly expenseService = inject(ExpenseService);
+  private readonly toast = inject(ToastService);
 
   readonly pendingExpenses = signal<ExpenseRequest[]>([]);
   readonly summary = signal<DepartmentSummary[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly reviewingId = signal<string | null>(null);
+  readonly selectedReceipt = signal<ExpenseRequest | null>(null);
   readonly comments: Record<string, string> = {};
   readonly commentErrors: Record<string, string> = {};
 
@@ -204,10 +228,15 @@ export class ApprovalsComponent implements OnInit {
     this.expenseService.reviewExpense(id, { approve, comment }).subscribe({
       next: () => {
         this.reviewingId.set(null);
+        if (approve) {
+          this.toast.success('Solicitud aprobada correctamente.');
+        } else {
+          this.toast.info('Solicitud rechazada con motivo registrado.');
+        }
         this.loadAll();
       },
       error: (err) => {
-        this.error.set(err?.error?.error || 'Error al procesar revisión');
+        this.toast.error(err?.error?.error || 'Error al procesar revisión');
         this.reviewingId.set(null);
       },
     });
@@ -225,7 +254,7 @@ export class ApprovalsComponent implements OnInit {
   budgetColor(dept: DepartmentSummary): string {
     const pct = this.budgetPercent(dept);
     if (pct >= 90) return '#ef4444';
-    if (pct >= 70) return '#f59e0b';
+    if (pct >= 75) return '#f59e0b';
     return '#10b981';
   }
 }

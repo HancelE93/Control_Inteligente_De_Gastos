@@ -38,6 +38,8 @@ export interface ExpenseRequest {
   reviewedByName?: string | null;
   reviewComment?: string | null;
   reviewedAt?: string | null;
+  receiptFileName?: string | null;
+  receiptDataUrl?: string | null;
   createdAt: string;
 }
 
@@ -48,6 +50,8 @@ export interface CreateExpensePayload {
   amount: number;
   expenseDate: string;
   saveAsDraft: boolean;
+  receiptFileName?: string | null;
+  receiptDataUrl?: string | null;
 }
 
 export interface ReviewExpensePayload {

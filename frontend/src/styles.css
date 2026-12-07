@@ -260,3 +260,35 @@ body {
     background-position: -200% 0;
   }
 }
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 999px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login-split {
+  max-width: 1020px;
+  margin: 36px auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .login-split {
+    grid-template-columns: 1.05fr 0.95fr;
+    margin: 56px auto;
+  }
+}
