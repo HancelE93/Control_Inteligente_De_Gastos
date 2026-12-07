@@ -18,7 +18,7 @@ import { AuthService } from './services/auth.service';
   template: `
     <div style="min-height: 100vh; display: flex; flex-direction: column;">
       <header style="position: sticky; top: 0; z-index: 20; background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle);">
-        <div class="container" style="padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+        <div class="header-inner">
           <div style="display: flex; align-items: center; gap: 20px;">
             <a routerLink="/" style="text-decoration: none; color: var(--text); font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
               <span style="width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;">
