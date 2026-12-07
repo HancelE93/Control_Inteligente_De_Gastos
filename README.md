@@ -251,10 +251,3 @@ npm start
 | **Empleado** | `employee@expenseflow.dev` | `Demo1234!` |
 | **Gerente** | `manager@expenseflow.dev` | `Demo1234!` |
 | **Administrador** | `admin@expenseflow.dev` | `Admin1234!` |
-
----
-
-## 📸 Capturas de Pantalla
-
-> [!NOTE]
-> Para incluir vistas previas en tu portafolio, guarda tus capturas en `docs/screenshots/` (`login.png`, `expenses.png`, `approvals.png`, `admin.png`) y enlázalas aquí.
