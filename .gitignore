@@ -1,0 +1,19 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+appsettings.Development.json
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+.env
+.env.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
