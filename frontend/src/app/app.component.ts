@@ -16,7 +16,49 @@ import { AuthService } from './services/auth.service';
     ToastContainerComponent,
   ],
   template: `
-    <div style="min-height: 100vh; display: flex; flex-direction: column;">
+    <div style="min-height: 100vh; display: flex; flex-direction: column; position: relative;">
+      <svg
+        class="app-ambient-bg"
+        aria-hidden="true"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+      >
+        <defs>
+          <pattern id="app-grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" stroke="var(--hero-grid)" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="1440" height="900" fill="url(#app-grid-pattern)" />
+        <circle cx="1220" cy="170" r="190" stroke="var(--hero-stroke-primary)" stroke-width="1.25" stroke-dasharray="6 8" />
+        <circle cx="1220" cy="170" r="290" stroke="var(--hero-stroke-accent)" stroke-width="1" />
+        <circle cx="190" cy="210" r="140" stroke="var(--hero-stroke-primary)" stroke-width="1" stroke-dasharray="4 6" />
+        <path
+          d="M -40 720 C 260 660, 420 510, 720 475 C 1020 440, 1180 270, 1480 185 L 1480 920 L -40 920 Z"
+          fill="var(--hero-fill-soft)"
+        />
+        <path
+          d="M -40 795 C 290 730, 520 620, 820 545 C 1100 475, 1260 355, 1480 285 L 1480 920 L -40 920 Z"
+          fill="var(--hero-fill-accent)"
+        />
+        <path
+          d="M -40 720 C 260 660, 420 510, 720 475 C 1020 440, 1180 270, 1480 185"
+          stroke="var(--hero-stroke-primary)"
+          stroke-width="2"
+        />
+        <path
+          d="M -40 795 C 290 730, 520 620, 820 545 C 1100 475, 1260 355, 1480 285"
+          stroke="var(--hero-stroke-accent)"
+          stroke-width="1.75"
+          stroke-dasharray="7 6"
+        />
+        <circle cx="420" cy="548" r="5" fill="var(--hero-stroke-primary)" />
+        <circle cx="420" cy="548" r="11" stroke="var(--hero-stroke-primary)" stroke-width="1.25" />
+        <circle cx="720" cy="475" r="5.5" fill="var(--hero-stroke-primary)" />
+        <circle cx="720" cy="475" r="12" stroke="var(--hero-stroke-primary)" stroke-width="1.25" />
+        <circle cx="1120" cy="312" r="5" fill="var(--hero-stroke-accent)" />
+        <circle cx="1120" cy="312" r="11" stroke="var(--hero-stroke-accent)" stroke-width="1.25" />
+      </svg>
       <header style="position: sticky; top: 0; z-index: 20; background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle);">
         <div class="header-inner">
           <div style="display: flex; align-items: center; gap: 20px;">
@@ -86,7 +128,7 @@ import { AuthService } from './services/auth.service';
         </div>
       </header>
 
-      <main style="flex: 1;">
+      <main style="flex: 1; position: relative; z-index: 1;">
         <router-outlet />
       </main>
       <app-toast-container />

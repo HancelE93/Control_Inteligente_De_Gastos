@@ -16,6 +16,13 @@
   --glow-primary: rgba(37, 99, 235, 0.22);
   --glow-accent: rgba(16, 185, 129, 0.18);
   --dot-grid: rgba(15, 23, 42, 0.045);
+  --hero-grid: rgba(37, 99, 235, 0.075);
+  --hero-glow: rgba(37, 99, 235, 0.08);
+  --hero-glow-accent: rgba(16, 185, 129, 0.07);
+  --hero-stroke-primary: rgba(37, 99, 235, 0.22);
+  --hero-stroke-accent: rgba(16, 185, 129, 0.20);
+  --hero-fill-soft: rgba(37, 99, 235, 0.07);
+  --hero-fill-accent: rgba(16, 185, 129, 0.055);
 
   --radius-card: 18px;
   --radius-control: 10px;
@@ -56,6 +63,13 @@ html.dark {
   --glow-primary: rgba(37, 99, 235, 0.16);
   --glow-accent: rgba(16, 185, 129, 0.12);
   --dot-grid: transparent;
+  --hero-grid: rgba(148, 163, 184, 0.065);
+  --hero-glow: rgba(59, 130, 246, 0.08);
+  --hero-glow-accent: rgba(16, 185, 129, 0.06);
+  --hero-stroke-primary: rgba(96, 165, 250, 0.20);
+  --hero-stroke-accent: rgba(52, 211, 153, 0.18);
+  --hero-fill-soft: rgba(59, 130, 246, 0.065);
+  --hero-fill-accent: rgba(16, 185, 129, 0.05);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 
   --badge-pending-bg: rgba(245, 158, 11, 0.16);
@@ -381,6 +395,23 @@ body {
   grid-template-columns: 1fr;
   gap: 28px;
   align-items: center;
+}
+
+.app-ambient-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.login-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .value-grid {

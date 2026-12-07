@@ -15,7 +15,7 @@ type LoadingAction = UserRole | 'form' | null;
   template: `
     <div class="login-stage" style="flex-direction: column; justify-content: center;">
       <div class="login-split">
-        <section style="display: flex; flex-direction: column; gap: 20px;">
+        <section class="login-hero">
           <div>
             <span class="badge badge-role" style="margin-bottom: 14px;">
               Entorno Demo Interactivo

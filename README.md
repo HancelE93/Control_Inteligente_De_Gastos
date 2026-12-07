@@ -84,6 +84,25 @@ flowchart LR
 
 ---
 
+## 🎨 Sistema de Diseño y UI/UX
+
+La interfaz fue diseñada con un sistema de **CSS Design Tokens** (`Light Mode` y `Dark Mode`) enfocado en claridad financiera y jerarquía visual:
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🪟 Glassmorfismo y Capas</h3>
+      <p>Superficies translúcidas (<code>backdrop-filter: blur(12px)</code>), bordes definidos, sombras compuestas y barra de acento superior en tarjetas principales, manteniendo cifras alineadas con <code>font-variant-numeric: tabular-nums</code>.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📐 Fondo Vectorial SVG Global</h3>
+      <p>Motivo financiero-analítico en <strong>SVG inline</strong> (cuadrícula arquitectónica, curvas de tendencia y nodos) fijo en toda la aplicación (<code>&lt; 2 KB</code>, nitidez infinita en pantallas HiDPI y adaptación automática al tema mediante variables CSS).</p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🛠 Stack Tecnológico
 
 | Capa | Tecnologías |
