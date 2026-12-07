@@ -79,6 +79,12 @@ namespace ExpenseFlow.Api.Migrations
                     b.Property<DateTime>("ExpenseDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ReceiptDataUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiptFileName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RequestCode")
                         .IsRequired()
                         .HasMaxLength(30)

@@ -30,6 +30,9 @@ public class ExpenseRequest
     public string? ReviewComment { get; set; }
     public DateTime? ReviewedAt { get; set; }
 
+    public string? ReceiptFileName { get; set; }
+    public string? ReceiptDataUrl { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

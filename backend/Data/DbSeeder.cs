@@ -115,5 +115,20 @@ public static class DbSeeder
             );
             await db.SaveChangesAsync();
         }
+
+        // Limpieza de posibles registros de prueba mal escritos
+        var typoExpenses = await db.ExpenseRequests
+            .Where(e => e.Title.Contains("Clude") || e.Description.Contains("progarmas"))
+            .ToListAsync();
+        if (typoExpenses.Count > 0)
+        {
+            foreach (var item in typoExpenses)
+            {
+                item.Title = "Suscripción Claude Pro - Asistente de Ingeniería";
+                item.Description = "Licencia mensual de IA para productividad y revisión de código.";
+                item.Category = "Software";
+            }
+            await db.SaveChangesAsync();
+        }
     }
 }

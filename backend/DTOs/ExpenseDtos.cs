@@ -9,7 +9,9 @@ public record CreateExpenseDto(
     [Required, MaxLength(60)] string Category,
     [Range(0.01, 1000000)] decimal Amount,
     [Required] DateTime ExpenseDate,
-    bool SaveAsDraft = false
+    bool SaveAsDraft = false,
+    string? ReceiptFileName = null,
+    string? ReceiptDataUrl = null
 );
 
 public record ReviewExpenseDto(
@@ -33,6 +35,8 @@ public record ExpenseResponseDto(
     string? ReviewedByName,
     string? ReviewComment,
     DateTime? ReviewedAt,
+    string? ReceiptFileName,
+    string? ReceiptDataUrl,
     DateTime CreatedAt
 )
 {
@@ -52,6 +56,8 @@ public record ExpenseResponseDto(
         e.ReviewedBy?.FullName,
         e.ReviewComment,
         e.ReviewedAt,
+        e.ReceiptFileName,
+        e.ReceiptDataUrl,
         e.CreatedAt
     );
 }

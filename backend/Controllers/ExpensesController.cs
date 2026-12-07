@@ -82,7 +82,9 @@ public class ExpensesController : ControllerBase
             EmployeeId = user.Id,
             Employee = user,
             DepartmentId = user.DepartmentId,
-            Department = user.Department
+            Department = user.Department,
+            ReceiptFileName = dto.ReceiptFileName,
+            ReceiptDataUrl = dto.ReceiptDataUrl
         };
 
         _db.ExpenseRequests.Add(expense);
@@ -171,21 +173,19 @@ public class ExpensesController : ControllerBase
     [HttpGet("summary")]
     public async Task<ActionResult<IEnumerable<DepartmentSummaryDto>>> Summary()
     {
-        var summary = await _db.Departments
-            .Select(d => new DepartmentSummaryDto(
-                d.Id,
-                d.Name,
-                d.MonthlyBudget,
-                d.Expenses
-                    .Where(e => e.Status == ExpenseStatus.Approved)
-                    .Sum(e => (decimal?)e.Amount) ?? 0m,
-                d.Expenses
-                    .Where(e => e.Status == ExpenseStatus.Pending)
-                    .Sum(e => (decimal?)e.Amount) ?? 0m,
-                d.Expenses.Count
-            ))
-            .OrderBy(s => s.DepartmentName)
+        var departments = await _db.Departments
+            .Include(d => d.Expenses)
+            .OrderBy(d => d.Name)
             .ToListAsync();
+
+        var summary = departments.Select(d => new DepartmentSummaryDto(
+            d.Id,
+            d.Name,
+            d.MonthlyBudget,
+            d.Expenses.Where(e => e.Status == ExpenseStatus.Approved).Sum(e => e.Amount),
+            d.Expenses.Where(e => e.Status == ExpenseStatus.Pending).Sum(e => e.Amount),
+            d.Expenses.Count
+        ));
 
         return Ok(summary);
     }
