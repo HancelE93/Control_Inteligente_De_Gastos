@@ -8,6 +8,12 @@
 Sistema empresarial **Full-Stack** construido con **ASP.NET Core 8**, **SQL Server** y **Angular 19**, diseñado para gestionar viáticos, comprobantes digitales, control presupuestario en tiempo real y reportes ejecutivos en **Excel (`.xlsx`)** y **PDF (`.pdf`)**.
 
 <p>
+  <a href="https://expenseflow-erp.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/🚀_Demo_en_Vivo-expenseflow--erp.vercel.app-10B981?style=for-the-badge&logo=vercel&logoColor=white" alt="Demo en Vivo en Vercel" />
+  </a>
+</p>
+
+<p>
   <a href="#-características-principales">Características</a> •
   <a href="#-roles-y-flujo">Roles y Flujo</a> •
   <a href="#-arquitectura-y-api">Arquitectura y API</a> •
