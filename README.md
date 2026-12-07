@@ -15,6 +15,7 @@ Sistema empresarial **Full-Stack** construido con **ASP.NET Core 8**, **SQL Serv
 
 <p>
   <a href="#-características-principales">Características</a> •
+  <a href="#-capturas-de-pantalla">Capturas</a> •
   <a href="#-roles-y-flujo">Roles y Flujo</a> •
   <a href="#-arquitectura-y-api">Arquitectura y API</a> •
   <a href="#-instalación-local">Instalación</a> •
@@ -60,6 +61,53 @@ Sistema empresarial **Full-Stack** construido con **ASP.NET Core 8**, **SQL Serv
     <td width="50%" valign="top">
       <h3>📑 Reportes Excel y PDF Corporativos</h3>
       <p>Generación de libros <code>.xlsx</code> con fórmulas <code>=SUM(...)</code>, formato <code>$#,##0.00</code> y doble hoja en Admin; y documentos <code>.pdf</code> horizontales con banner corporativo, tarjetas KPI y pie de página numerado.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 📸 Capturas de Pantalla
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>🔐 Login & Acceso Rápido Demo</strong><br />
+      <img src="docs/screenshots/01-login.jpg" alt="Login y Acceso Rápido Demo" />
+    </td>
+    <td width="50%" align="center">
+      <strong>💼 Empleado — Mis Solicitudes de Gasto</strong><br />
+      <img src="docs/screenshots/02-expenses.jpg" alt="Mis Solicitudes de Gasto" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>🧾 Modal — Nueva Solicitud con Comprobante</strong><br />
+      <img src="docs/screenshots/03-new-expense-modal.jpg" alt="Modal Nueva Solicitud de Gasto" />
+    </td>
+    <td width="50%" align="center">
+      <strong>✅ Gerente — Bandeja de Aprobaciones</strong><br />
+      <img src="docs/screenshots/04-approvals.jpg" alt="Bandeja de Aprobaciones y Presupuesto" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>📊 Admin — Presupuestos y Comparativo</strong><br />
+      <img src="docs/screenshots/05-admin-budgets.jpg" alt="Administración de Presupuestos" />
+    </td>
+    <td width="50%" align="center">
+      <strong>👥 Admin — Usuarios y Roles (RBAC)</strong><br />
+      <img src="docs/screenshots/06-admin-users.jpg" alt="Gestión de Usuarios y Roles" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>🏷️ Admin — Categorías y Políticas</strong><br />
+      <img src="docs/screenshots/07-admin-categories.jpg" alt="Categorías y Políticas de Gasto" />
+    </td>
+    <td width="50%" align="center">
+      <strong>🔎 Admin — Auditoría Global</strong><br />
+      <img src="docs/screenshots/08-admin-audit.jpg" alt="Auditoría Global de Gastos" />
     </td>
   </tr>
 </table>
