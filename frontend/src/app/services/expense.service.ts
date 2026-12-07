@@ -1,0 +1,48 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import {
+  CreateExpensePayload,
+  Department,
+  DepartmentSummary,
+  ExpenseRequest,
+  ReviewExpensePayload,
+} from '../models/expense.model';
+
+const API_URL = 'http://localhost:5000/api';
+
+@Injectable({ providedIn: 'root' })
+export class ExpenseService {
+  private readonly http = inject(HttpClient);
+
+  getExpenses(status?: string) {
+    let params = new HttpParams();
+    if (status && status !== 'All') {
+      params = params.set('status', status);
+    }
+    return this.http.get<ExpenseRequest[]>(`${API_URL}/expenses`, { params });
+  }
+
+  createExpense(payload: CreateExpensePayload) {
+    return this.http.post<ExpenseRequest>(`${API_URL}/expenses`, payload);
+  }
+
+  submitDraft(id: string) {
+    return this.http.patch<ExpenseRequest>(`${API_URL}/expenses/${id}/submit`, {});
+  }
+
+  reviewExpense(id: string, payload: ReviewExpensePayload) {
+    return this.http.patch<ExpenseRequest>(`${API_URL}/expenses/${id}/review`, payload);
+  }
+
+  deleteExpense(id: string) {
+    return this.http.delete<void>(`${API_URL}/expenses/${id}`);
+  }
+
+  getSummary() {
+    return this.http.get<DepartmentSummary[]>(`${API_URL}/expenses/summary`);
+  }
+
+  getDepartments() {
+    return this.http.get<Department[]>(`${API_URL}/departments`);
+  }
+}

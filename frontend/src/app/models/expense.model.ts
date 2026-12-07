@@ -1,0 +1,65 @@
+export type UserRole = 'Employee' | 'Manager' | 'Admin';
+
+export interface User {
+  id: string;
+  fullName: string;
+  email: string;
+  role: UserRole;
+  departmentId: string;
+  departmentName: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  monthlyBudget: number;
+}
+
+export type ExpenseStatus = 'Draft' | 'Pending' | 'Approved' | 'Rejected';
+
+export interface ExpenseRequest {
+  id: string;
+  requestCode: string;
+  title: string;
+  description: string;
+  category: string;
+  amount: number;
+  expenseDate: string;
+  status: ExpenseStatus;
+  employeeId: string;
+  employeeName: string;
+  departmentId: string;
+  departmentName: string;
+  reviewedByName?: string | null;
+  reviewComment?: string | null;
+  reviewedAt?: string | null;
+  createdAt: string;
+}
+
+export interface CreateExpensePayload {
+  title: string;
+  description: string;
+  category: string;
+  amount: number;
+  expenseDate: string;
+  saveAsDraft: boolean;
+}
+
+export interface ReviewExpensePayload {
+  approve: boolean;
+  comment?: string;
+}
+
+export interface DepartmentSummary {
+  departmentId: string;
+  departmentName: string;
+  monthlyBudget: number;
+  approvedAmount: number;
+  pendingAmount: number;
+  totalRequests: number;
+}
