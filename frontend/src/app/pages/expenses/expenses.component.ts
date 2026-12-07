@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReceiptModalComponent } from '../../components/receipt-modal/receipt-modal.component';
-import { ExpenseRequest } from '../../models/expense.model';
+import { formatUsd, statusLabel } from '../../core/format';
+import { ExpenseCategoryPolicy, ExpenseRequest } from '../../models/expense.model';
 import { AuthService } from '../../services/auth.service';
 import { ExpenseService } from '../../services/expense.service';
 import { ToastService } from '../../services/toast.service';
@@ -26,7 +26,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 @Component({
   selector: 'app-expenses',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ReceiptModalComponent],
   template: `
     <div class="container">
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
@@ -44,7 +44,9 @@ const CATEGORY_COLORS: Record<string, string> = {
               ↓ Exportar CSV
             </button>
           }
-          <a routerLink="/expenses/new" class="btn btn-primary">+ Nueva Solicitud</a>
+          <button type="button" class="btn btn-primary" (click)="openNewModal()">
+            + Nueva Solicitud
+          </button>
         </div>
       </div>
 
@@ -63,46 +65,59 @@ const CATEGORY_COLORS: Record<string, string> = {
           <div class="card">
             <div class="kpi-label">Aprobado</div>
             <div class="kpi-value" style="color: var(--badge-approved-fg);">
-              {{ approvedTotal() | currency:'USD':'symbol':'1.2-2' }}
+              {{ formatUsd(approvedTotal()) }}
             </div>
           </div>
           <div class="card">
             <div class="kpi-label">Pendiente de Revisión</div>
             <div class="kpi-value" style="color: var(--badge-pending-fg);">
-              {{ pendingTotal() | currency:'USD':'symbol':'1.2-2' }}
+              {{ formatUsd(pendingTotal()) }}
             </div>
           </div>
         </div>
 
-        <div class="card" style="margin-bottom: 22px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-            <h2 style="margin: 0; font-size: 14px; font-weight: 700;">
-              Distribución de Gastos por Categoría
-            </h2>
-            <span class="tabular-nums" style="font-size: 12px; color: var(--text-muted);">
-              Total registrado: <strong>{{ grandTotal() | currency:'USD':'symbol':'1.2-2' }}</strong>
-            </span>
-          </div>
+        <div style="margin-bottom: 18px;">
+          <button
+            type="button"
+            class="btn btn-outline"
+            style="font-size: 12px; padding: 7px 12px;"
+            (click)="showChart.set(!showChart())"
+          >
+            {{ showChart() ? '▲ Ocultar distribución por categoría' : '▼ Ver distribución por categoría' }}
+          </button>
 
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            @for (cat of categoryBreakdown(); track cat.category) {
-              <div>
-                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                  <span style="font-weight: 600;">{{ cat.category }}</span>
-                  <span class="tabular-nums" style="color: var(--text-muted);">
-                    {{ cat.amount | currency:'USD':'symbol':'1.2-2' }} ({{ cat.percent }}%)
-                  </span>
-                </div>
-                <div style="height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
-                  <div
-                    style="height: 100%; border-radius: 999px; transition: width 0.35s ease;"
-                    [style.width.%]="cat.percent"
-                    [style.background]="cat.color"
-                  ></div>
-                </div>
+          @if (showChart()) {
+            <div class="card" style="margin-top: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h2 style="margin: 0; font-size: 14px; font-weight: 700;">
+                  Distribución de Gastos por Categoría
+                </h2>
+                <span class="tabular-nums" style="font-size: 12px; color: var(--text-muted);">
+                  Total registrado: <strong>{{ formatUsd(grandTotal()) }}</strong>
+                </span>
               </div>
-            }
-          </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                @for (cat of categoryBreakdown(); track cat.category) {
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                      <span style="font-weight: 600;">{{ cat.category }}</span>
+                      <span class="tabular-nums" style="color: var(--text-muted);">
+                        {{ formatUsd(cat.amount) }} ({{ cat.percent }}%)
+                      </span>
+                    </div>
+                    <div style="height: 8px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+                      <div
+                        style="height: 100%; border-radius: 999px; transition: width 0.35s ease;"
+                        [style.width.%]="cat.percent"
+                        [style.background]="cat.color"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
         </div>
       }
 
@@ -156,14 +171,6 @@ const CATEGORY_COLORS: Record<string, string> = {
           <div class="skeleton" style="height: 112px;"></div>
           <div class="skeleton" style="height: 112px;"></div>
         </div>
-      } @else if (filteredExpenses().length === 0) {
-        <div class="card" style="text-align: center; padding: 48px;">
-          <p style="margin: 0 0 6px; font-weight: 700;">No hay solicitudes con ese criterio</p>
-          <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);">
-            Prueba cambiando los filtros de fecha o estado, o registra una nueva solicitud.
-          </p>
-          <a routerLink="/expenses/new" class="btn btn-primary">Crear nueva solicitud</a>
-        </div>
       } @else {
         <div style="display: flex; flex-direction: column; gap: 12px;">
           @for (item of paginatedExpenses(); track item.id) {
@@ -200,7 +207,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
               <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
                 <div class="tabular-nums" style="font-size: 20px; font-weight: 800;">
-                  {{ item.amount | currency:'USD':'symbol':'1.2-2' }}
+                  {{ formatUsd(item.amount) }}
                 </div>
                 <div style="font-size: 11px; color: var(--text-muted);">
                   Fecha: {{ item.expenseDate | date:'dd/MM/yyyy' }}
@@ -227,6 +234,16 @@ const CATEGORY_COLORS: Record<string, string> = {
                   }
                 </div>
               </div>
+            </div>
+          } @empty {
+            <div class="card" style="text-align: center; padding: 48px;">
+              <p style="margin: 0 0 6px; font-weight: 700;">No hay solicitudes con ese criterio</p>
+              <p style="margin: 0 0 16px; font-size: 13px; color: var(--text-muted);">
+                Prueba cambiando los filtros de fecha o estado, o registra una nueva solicitud.
+              </p>
+              <button type="button" class="btn btn-primary" (click)="openNewModal()">
+                + Crear nueva solicitud
+              </button>
             </div>
           }
         </div>
@@ -263,15 +280,124 @@ const CATEGORY_COLORS: Record<string, string> = {
         [expense]="selectedReceipt()"
         (closed)="selectedReceipt.set(null)"
       />
+
+      @if (showNewModal()) {
+        <div
+          (click)="showNewModal.set(false)"
+          style="position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;"
+        >
+          <div
+            class="card"
+            (click)="$event.stopPropagation()"
+            style="max-width: 580px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 24px;"
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <div>
+                <h2 style="margin: 0; font-size: 20px; font-weight: 800;">Nueva Solicitud de Gasto</h2>
+                <p style="margin: 2px 0 0; font-size: 12px; color: var(--text-muted);">
+                  Adjunta tu factura o recibo para agilizar la aprobación.
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline" style="padding: 6px 10px;" (click)="showNewModal.set(false)">
+                ✕
+              </button>
+            </div>
+
+            @if (formError()) {
+              <div class="alert-error" role="alert" style="margin-bottom: 14px;">
+                {{ formError() }}
+              </div>
+            }
+
+            <form [formGroup]="form" (ngSubmit)="submitNew(false)" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Título del gasto *</label>
+                <input class="input" type="text" formControlName="title" placeholder="Ej. Pasajes reunión cliente" />
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Categoría *</label>
+                  <select class="input" formControlName="category">
+                    @for (cat of categories(); track cat.id) {
+                      <option [value]="cat.name">{{ cat.name }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div>
+                  <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Monto (USD) *</label>
+                  <input class="input tabular-nums" type="number" step="0.01" formControlName="amount" placeholder="125.00" />
+                </div>
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Fecha del gasto *</label>
+                <input class="input" type="date" formControlName="expenseDate" />
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Descripción / Justificación</label>
+                <textarea class="input" rows="2" formControlName="description" placeholder="Detalle del motivo comercial..."></textarea>
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+                  Comprobante (Imagen o PDF)
+                </label>
+                <div
+                  (dragover)="$event.preventDefault()"
+                  (drop)="onDrop($event)"
+                  style="border: 1.5px dashed var(--border); border-radius: 12px; padding: 14px; background: var(--surface-muted); text-align: center;"
+                >
+                  <input #modalFileInput type="file" accept="image/*,application/pdf" (change)="onFileSelected($event)" style="display: none;" />
+                  @if (!receiptDataUrl()) {
+                    <p style="margin: 0 0 8px; font-size: 12px; color: var(--text-muted);">
+                      Arrastra tu factura aquí o selecciona un archivo (máx. 2 MB)
+                    </p>
+                    <button type="button" class="btn btn-outline" (click)="modalFileInput.click()">
+                      Adjuntar comprobante
+                    </button>
+                  } @else {
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                      @if (receiptDataUrl()!.startsWith('data:image/')) {
+                        <img [src]="receiptDataUrl()" alt="Vista previa" style="max-height: 120px; border-radius: 8px;" />
+                      }
+                      <span style="font-size: 12px; font-weight: 600;">📎 {{ receiptFileName() }}</span>
+                      <button type="button" class="btn btn-danger" style="padding: 4px 10px; font-size: 11px;" (click)="clearReceipt()">
+                        Quitar
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;" [disabled]="submitting()">
+                  {{ submitting() ? 'Guardando...' : 'Enviar a aprobación' }}
+                </button>
+                <button type="button" class="btn btn-outline" [disabled]="submitting()" (click)="submitNew(true)">
+                  Guardar borrador
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
     </div>
   `,
 })
 export class ExpensesComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly fb = inject(FormBuilder);
   private readonly expenseService = inject(ExpenseService);
   private readonly toast = inject(ToastService);
 
+  readonly formatUsd = formatUsd;
+  readonly statusLabel = statusLabel;
+
   readonly allExpenses = signal<ExpenseRequest[]>([]);
+  readonly categories = signal<ExpenseCategoryPolicy[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly filterStatus = signal('All');
@@ -279,7 +405,23 @@ export class ExpensesComponent implements OnInit {
   readonly search = signal('');
   readonly currentPage = signal(1);
   readonly pageSize = 5;
+  readonly showChart = signal(false);
   readonly selectedReceipt = signal<ExpenseRequest | null>(null);
+
+  // Modal Nueva Solicitud
+  readonly showNewModal = signal(false);
+  readonly submitting = signal(false);
+  readonly formError = signal('');
+  readonly receiptFileName = signal<string | null>(null);
+  readonly receiptDataUrl = signal<string | null>(null);
+
+  readonly form = this.fb.nonNullable.group({
+    title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
+    category: ['Viajes', [Validators.required]],
+    amount: [0, [Validators.required, Validators.min(0.01)]],
+    expenseDate: [new Date().toISOString().split('T')[0], [Validators.required]],
+    description: ['', [Validators.maxLength(600)]],
+  });
 
   readonly filteredExpenses = computed(() => {
     const status = this.filterStatus();
@@ -367,6 +509,89 @@ export class ExpensesComponent implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.expenseService.getCategories().subscribe({
+      next: (cats) => this.categories.set(cats.filter((c) => c.isActive)),
+    });
+  }
+
+  openNewModal() {
+    this.form.reset({
+      title: '',
+      category: this.categories()[0]?.name || 'Viajes',
+      amount: 0,
+      expenseDate: new Date().toISOString().split('T')[0],
+      description: '',
+    });
+    this.clearReceipt();
+    this.formError.set('');
+    this.showNewModal.set(true);
+  }
+
+  onDrop(e: DragEvent) {
+    e.preventDefault();
+    const file = e.dataTransfer?.files?.[0];
+    if (file) this.readFile(file);
+  }
+
+  onFileSelected(e: Event) {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) this.readFile(file);
+  }
+
+  clearReceipt() {
+    this.receiptFileName.set(null);
+    this.receiptDataUrl.set(null);
+  }
+
+  private readFile(file: File) {
+    if (file.size > 2 * 1024 * 1024) {
+      this.formError.set('El comprobante no debe superar los 2 MB.');
+      return;
+    }
+    this.formError.set('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.receiptFileName.set(file.name);
+      this.receiptDataUrl.set(String(reader.result));
+    };
+    reader.readAsDataURL(file);
+  }
+
+  submitNew(saveAsDraft: boolean) {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.formError.set('Completa título, categoría y un monto mayor a 0.');
+      return;
+    }
+
+    const val = this.form.getRawValue();
+    this.submitting.set(true);
+    this.formError.set('');
+
+    this.expenseService
+      .createExpense({
+        ...val,
+        amount: Number(val.amount),
+        saveAsDraft,
+        receiptFileName: this.receiptFileName(),
+        receiptDataUrl: this.receiptDataUrl(),
+      })
+      .subscribe({
+        next: (created) => {
+          this.allExpenses.update((list) => [created, ...list]);
+          this.submitting.set(false);
+          this.showNewModal.set(false);
+          this.currentPage.set(1);
+          this.toast.success(
+            saveAsDraft ? 'Borrador guardado.' : 'Solicitud enviada a aprobación.'
+          );
+        },
+        error: (err) => {
+          this.formError.set(err?.error?.error || 'Error guardando la solicitud');
+          this.submitting.set(false);
+        },
+      });
   }
 
   setStatus(status: string) {
@@ -450,15 +675,5 @@ export class ExpensesComponent implements OnInit {
     a.click();
     URL.revokeObjectURL(url);
     this.toast.success('Reporte CSV exportado.');
-  }
-
-  statusLabel(status: string): string {
-    const map: Record<string, string> = {
-      Pending: 'Pendiente',
-      Approved: 'Aprobada',
-      Rejected: 'Rechazada',
-      Draft: 'Borrador',
-    };
-    return map[status] || status;
   }
 }

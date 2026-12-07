@@ -3,10 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import {
   AdminUser,
   CreateExpensePayload,
+  CreateUserPayload,
   Department,
   DepartmentSummary,
+  ExpenseCategoryPolicy,
   ExpenseRequest,
   ReviewExpensePayload,
+  UpdateUserPayload,
 } from '../models/expense.model';
 
 const API_URL = 'http://localhost:5000/api';
@@ -55,5 +58,31 @@ export class ExpenseService {
 
   getUsers() {
     return this.http.get<AdminUser[]>(`${API_URL}/departments/users`);
+  }
+
+  createUser(payload: CreateUserPayload) {
+    return this.http.post<AdminUser>(`${API_URL}/departments/users`, payload);
+  }
+
+  updateUser(id: string, payload: UpdateUserPayload) {
+    return this.http.patch<AdminUser>(`${API_URL}/departments/users/${id}`, payload);
+  }
+
+  getCategories() {
+    return this.http.get<ExpenseCategoryPolicy[]>(`${API_URL}/departments/categories`);
+  }
+
+  createCategory(payload: Omit<ExpenseCategoryPolicy, 'id'>) {
+    return this.http.post<ExpenseCategoryPolicy>(
+      `${API_URL}/departments/categories`,
+      payload
+    );
+  }
+
+  updateCategory(id: string, payload: Omit<ExpenseCategoryPolicy, 'id'>) {
+    return this.http.patch<ExpenseCategoryPolicy>(
+      `${API_URL}/departments/categories/${id}`,
+      payload
+    );
   }
 }

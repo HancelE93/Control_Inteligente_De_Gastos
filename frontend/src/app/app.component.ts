@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ToastContainerComponent } from './components/toast-container/toast-container.component';
+import { roleLabel } from './core/format';
 import { AuthService } from './services/auth.service';
 
 @Component({
@@ -103,6 +104,7 @@ import { AuthService } from './services/auth.service';
 export class AppComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly dark = signal(localStorage.getItem('expenseflow_theme') !== 'light');
+  readonly roleLabel = roleLabel;
 
   ngOnInit() {
     this.applyTheme();
@@ -115,16 +117,7 @@ export class AppComponent implements OnInit {
   }
 
   cleanDisplayName(fullName: string): string {
-    return fullName.replace(/\s*\((Empleado|Gerente|Admin)\)\s*$/i, '').trim();
-  }
-
-  roleLabel(role: string): string {
-    const map: Record<string, string> = {
-      Employee: 'Empleado',
-      Manager: 'Gerente',
-      Admin: 'Admin',
-    };
-    return map[role] || role;
+    return fullName.replace(/\s*\((Empleado|Gerente|Admin|Administrador)\)\s*$/i, '').trim();
   }
 
   private applyTheme() {

@@ -1,7 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminUser, DepartmentSummary } from '../../models/expense.model';
+import { formatUsd, roleLabel, statusLabel } from '../../core/format';
+import {
+  AdminUser,
+  DepartmentSummary,
+  ExpenseCategoryPolicy,
+  ExpenseRequest,
+  UserRole,
+} from '../../models/expense.model';
+import { AuthService } from '../../services/auth.service';
 import { ExpenseService } from '../../services/expense.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -11,13 +19,21 @@ import { ToastService } from '../../services/toast.service';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="container">
-      <div style="margin-bottom: 22px;">
-        <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em;">
-          Administración Corporativa
-        </h1>
-        <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">
-          Gestión de presupuestos mensuales por departamento y directorio de usuarios.
-        </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px;">
+        <div>
+          <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em;">
+            Administración Corporativa
+          </h1>
+          <p style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">
+            Control presupuestario, gestión de usuarios RBAC, políticas de gasto y auditoría global.
+          </p>
+        </div>
+
+        @if (summary().length > 0) {
+          <button type="button" class="btn btn-outline" (click)="exportConsolidatedCsv()">
+            ↓ Exportar Consolidado CSV
+          </button>
+        }
       </div>
 
       @if (error()) {
@@ -36,36 +52,70 @@ import { ToastService } from '../../services/toast.service';
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-label">Presupuesto Global</div>
-            <div class="kpi-value">{{ totalBudget() | currency:'USD':'symbol':'1.0-0' }}</div>
+            <div class="kpi-value">{{ formatUsd(totalBudget()) }}</div>
           </div>
           <div class="card">
             <div class="kpi-label">Ejecutado (Aprobado)</div>
             <div class="kpi-value" style="color: var(--badge-approved-fg);">
-              {{ totalApproved() | currency:'USD':'symbol':'1.2-2' }}
+              {{ formatUsd(totalApproved()) }}
             </div>
           </div>
           <div class="card">
             <div class="kpi-label">Usuarios Activos</div>
-            <div class="kpi-value">{{ users().length }}</div>
+            <div class="kpi-value">{{ activeUsersCount() }} / {{ users().length }}</div>
           </div>
         </div>
+      }
 
-        @if (summary().length > 0) {
-          <div class="card" style="margin-bottom: 26px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab() === 'budgets'"
+          [class.btn-outline]="activeTab() !== 'budgets'"
+          (click)="activeTab.set('budgets')"
+        >
+          Presupuestos
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab() === 'users'"
+          [class.btn-outline]="activeTab() !== 'users'"
+          (click)="activeTab.set('users')"
+        >
+          Usuarios y Roles ({{ users().length }})
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab() === 'categories'"
+          [class.btn-outline]="activeTab() !== 'categories'"
+          (click)="activeTab.set('categories')"
+        >
+          Categorías y Políticas ({{ categories().length }})
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab() === 'audit'"
+          [class.btn-outline]="activeTab() !== 'audit'"
+          (click)="activeTab.set('audit')"
+        >
+          Auditoría Global ({{ auditExpenses().length }})
+        </button>
+      </div>
+
+      @if (activeTab() === 'budgets') {
+        @if (!loading() && summary().length > 0) {
+          <div class="card" style="margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
               <h2 style="margin: 0; font-size: 15px; font-weight: 700;">
                 Comparativo Ejecutivo: Asignado vs. Ejecutado
               </h2>
-              <div style="display: flex; gap: 14px; font-size: 11px; color: var(--text-muted);">
-                <span style="display: inline-flex; align-items: center; gap: 5px;">
-                  <span style="width: 10px; height: 10px; border-radius: 3px; background: var(--border);"></span>
-                  Asignado
-                </span>
-                <span style="display: inline-flex; align-items: center; gap: 5px;">
-                  <span style="width: 10px; height: 10px; border-radius: 3px; background: #10b981;"></span>
-                  Ejecutado
-                </span>
-              </div>
+              <span class="tabular-nums" style="font-size: 12px; color: var(--text-muted);">
+                Uso global: <strong>{{ globalUsagePercent() }}%</strong>
+              </span>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 14px;">
@@ -74,14 +124,14 @@ import { ToastService } from '../../services/toast.service';
                   <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px;">
                     <span style="font-weight: 700;">{{ dept.departmentName }}</span>
                     <span class="tabular-nums" style="color: var(--text-muted);">
-                      {{ dept.approvedAmount | currency:'USD':'symbol':'1.2-2' }} /
-                      {{ dept.monthlyBudget | currency:'USD':'symbol':'1.0-0' }}
+                      {{ formatUsd(dept.approvedAmount) }} /
+                      {{ formatUsd(dept.monthlyBudget) }}
                       ({{ budgetPercent(dept) }}%)
                     </span>
                   </div>
                   <div style="height: 10px; border-radius: 999px; background: var(--surface-muted); border: 1px solid var(--border-subtle); overflow: hidden;">
                     <div
-                      style="height: 100%; border-radius: 999px; transition: width 0.4s ease;"
+                      style="height: 100%; border-radius: 999px; transition: width 0.35s ease;"
                       [style.width.%]="budgetPercent(dept)"
                       [style.background]="budgetColor(dept)"
                     ></div>
@@ -90,76 +140,100 @@ import { ToastService } from '../../services/toast.service';
               }
             </div>
           </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+            @for (dept of summary(); track dept.departmentId) {
+              <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                  <strong style="font-size: 15px;">{{ dept.departmentName }}</strong>
+                  <span
+                    class="badge tabular-nums"
+                    [style.background]="budgetColor(dept) + '22'"
+                    [style.color]="budgetColor(dept)"
+                  >
+                    {{ budgetPercent(dept) }}% usado
+                  </span>
+                </div>
+
+                <div class="tabular-nums" style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                  Ejecutado: <strong style="color: var(--text);">{{ formatUsd(dept.approvedAmount) }}</strong> •
+                  Pendiente: <strong>{{ formatUsd(dept.pendingAmount) }}</strong>
+                </div>
+
+                <div style="margin-bottom: 12px; height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
+                  <div
+                    style="height: 100%; border-radius: 999px; transition: width 0.35s ease;"
+                    [style.width.%]="budgetPercent(dept)"
+                    [style.background]="budgetColor(dept)"
+                  ></div>
+                </div>
+
+                <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
+                  Presupuesto Mensual (USD)
+                </label>
+                <div style="display: flex; gap: 8px;">
+                  <input
+                    class="input tabular-nums"
+                    type="number"
+                    min="0"
+                    step="100"
+                    [(ngModel)]="budgetInputs[dept.departmentId]"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="savingId() === dept.departmentId"
+                    (click)="saveBudget(dept.departmentId)"
+                  >
+                    {{ savingId() === dept.departmentId ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         }
       }
 
-      <h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 700;">
-        Presupuestos por Departamento
-      </h2>
-
-      @if (loading()) {
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 28px;">
-          <div class="skeleton" style="height: 170px;"></div>
-          <div class="skeleton" style="height: 170px;"></div>
-        </div>
-      } @else {
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 28px;">
-          @for (dept of summary(); track dept.departmentId) {
-            <div class="card">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <strong style="font-size: 15px;">{{ dept.departmentName }}</strong>
-                <span
-                  class="badge tabular-nums"
-                  [style.background]="budgetColor(dept) + '22'"
-                  [style.color]="budgetColor(dept)"
-                >
-                  {{ budgetPercent(dept) }}% usado
-                </span>
-              </div>
-
-              <div class="tabular-nums" style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-                Ejecutado: <strong style="color: var(--text);">{{ dept.approvedAmount | currency:'USD':'symbol':'1.2-2' }}</strong> •
-                Pendiente: <strong>{{ dept.pendingAmount | currency:'USD':'symbol':'1.2-2' }}</strong>
-              </div>
-
-              <div style="margin-bottom: 12px; height: 7px; border-radius: 999px; background: var(--surface-muted); overflow: hidden;">
-                <div
-                  style="height: 100%; border-radius: 999px; transition: width 0.4s ease;"
-                  [style.width.%]="budgetPercent(dept)"
-                  [style.background]="budgetColor(dept)"
-                ></div>
-              </div>
-
-              <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
-                Presupuesto Mensual (USD)
-              </label>
-              <div style="display: flex; gap: 8px;">
-                <input
-                  class="input tabular-nums"
-                  type="number"
-                  min="0"
-                  step="100"
-                  [(ngModel)]="budgetInputs[dept.departmentId]"
-                />
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  [disabled]="savingId() === dept.departmentId"
-                  (click)="saveBudget(dept.departmentId)"
-                >
-                  {{ savingId() === dept.departmentId ? 'Guardando...' : 'Guardar' }}
-                </button>
-              </div>
+      @if (activeTab() === 'users') {
+        <div class="card" style="margin-bottom: 20px;">
+          <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 700;">
+            Crear Nuevo Usuario
+          </h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end;">
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Nombre completo</label>
+              <input class="input" type="text" [(ngModel)]="newUser.fullName" placeholder="Ej. Ana Torres" />
             </div>
-          }
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Correo corporativo</label>
+              <input class="input" type="email" [(ngModel)]="newUser.email" placeholder="ana@expenseflow.dev" />
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Clave inicial</label>
+              <input class="input" type="password" [(ngModel)]="newUser.password" placeholder="Mín. 6 chars" />
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Departamento</label>
+              <select class="input" [(ngModel)]="newUser.departmentId">
+                @for (d of summary(); track d.departmentId) {
+                  <option [value]="d.departmentId">{{ d.departmentName }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Rol</label>
+              <select class="input" [(ngModel)]="newUser.role">
+                <option value="Employee">Empleado</option>
+                <option value="Manager">Gerente</option>
+                <option value="Admin">Administrador</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" [disabled]="creatingUser()" (click)="createUser()">
+              {{ creatingUser() ? 'Creando...' : '+ Crear Usuario' }}
+            </button>
+          </div>
         </div>
-      }
 
-      <h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 700;">
-        Directorio de Usuarios y Roles
-      </h2>
-
-      @if (!loading() && users().length > 0) {
         <div class="card" style="padding: 0; overflow-x: auto;">
           <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
             <thead>
@@ -168,6 +242,7 @@ import { ToastService } from '../../services/toast.service';
                 <th style="padding: 12px 16px;">Correo</th>
                 <th style="padding: 12px 16px;">Departamento</th>
                 <th style="padding: 12px 16px;">Rol</th>
+                <th style="padding: 12px 16px;">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -175,9 +250,159 @@ import { ToastService } from '../../services/toast.service';
                 <tr style="border-bottom: 1px solid var(--border-subtle);">
                   <td style="padding: 12px 16px; font-weight: 600;">{{ u.fullName }}</td>
                   <td style="padding: 12px 16px; color: var(--text-muted);">{{ u.email }}</td>
-                  <td style="padding: 12px 16px;">{{ u.departmentName }}</td>
                   <td style="padding: 12px 16px;">
-                    <span class="badge badge-role">{{ roleLabel(u.role) }}</span>
+                    <select
+                      class="input"
+                      style="padding: 5px 8px; font-size: 12px; width: auto;"
+                      [ngModel]="u.departmentId"
+                      (ngModelChange)="updateUser(u, { departmentId: $event })"
+                    >
+                      @for (d of summary(); track d.departmentId) {
+                        <option [value]="d.departmentId">{{ d.departmentName }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td style="padding: 12px 16px;">
+                    <select
+                      class="input"
+                      style="padding: 5px 8px; font-size: 12px; width: auto;"
+                      [ngModel]="u.role"
+                      (ngModelChange)="updateUser(u, { role: $event })"
+                    >
+                      <option value="Employee">Empleado</option>
+                      <option value="Manager">Gerente</option>
+                      <option value="Admin">Administrador</option>
+                    </select>
+                  </td>
+                  <td style="padding: 12px 16px;">
+                    <button
+                      type="button"
+                      class="btn"
+                      style="padding: 5px 10px; font-size: 11px;"
+                      [class.btn-success]="u.isActive"
+                      [class.btn-danger]="!u.isActive"
+                      [disabled]="u.id === auth.currentUser()?.id"
+                      (click)="updateUser(u, { isActive: !u.isActive })"
+                    >
+                      {{ u.isActive ? 'Activo' : 'Inactivo' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (activeTab() === 'categories') {
+        <div class="card" style="margin-bottom: 20px;">
+          <h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 700;">
+            Nueva Categoría y Política de Gasto
+          </h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end;">
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Nombre</label>
+              <input class="input" type="text" [(ngModel)]="newCategory.name" placeholder="Ej. Capacitación" />
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px;">Límite sugerido (USD)</label>
+              <input class="input tabular-nums" type="number" min="1" [(ngModel)]="newCategory.maxSuggestedAmount" />
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; padding-bottom: 10px;">
+              <input type="checkbox" [(ngModel)]="newCategory.requiresReceipt" />
+              Exige comprobante
+            </label>
+            <button type="button" class="btn btn-primary" (click)="createCategory()">
+              + Agregar Categoría
+            </button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+          @for (cat of categories(); track cat.id) {
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong style="font-size: 15px;">{{ cat.name }}</strong>
+                <span class="badge" [class.badge-approved]="cat.isActive" [class.badge-draft]="!cat.isActive">
+                  {{ cat.isActive ? 'Activa' : 'Inactiva' }}
+                </span>
+              </div>
+
+              <label style="display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">
+                Monto máximo sugerido (USD)
+              </label>
+              <input
+                class="input tabular-nums"
+                type="number"
+                [(ngModel)]="cat.maxSuggestedAmount"
+                style="margin-bottom: 10px;"
+              />
+
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 12px;">
+                <input type="checkbox" [(ngModel)]="cat.requiresReceipt" />
+                Exigir comprobante adjunto
+              </label>
+
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-primary" style="flex: 1;" (click)="saveCategory(cat)">
+                  Guardar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  (click)="cat.isActive = !cat.isActive; saveCategory(cat)"
+                >
+                  {{ cat.isActive ? 'Desactivar' : 'Activar' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'audit') {
+        <div class="card" style="padding: 0; overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border-subtle); text-align: left; color: var(--text-muted); font-size: 11px; text-transform: uppercase;">
+                <th style="padding: 12px 14px;">Código</th>
+                <th style="padding: 12px 14px;">Solicitante</th>
+                <th style="padding: 12px 14px;">Depto.</th>
+                <th style="padding: 12px 14px;">Concepto</th>
+                <th style="padding: 12px 14px;">Monto</th>
+                <th style="padding: 12px 14px;">Estado</th>
+                <th style="padding: 12px 14px;">Revisor & Comentario</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of auditExpenses(); track e.id) {
+                <tr style="border-bottom: 1px solid var(--border-subtle);">
+                  <td style="padding: 12px 14px; font-family: monospace; font-weight: 700; color: var(--badge-role-fg);">
+                    {{ e.requestCode }}
+                  </td>
+                  <td style="padding: 12px 14px; font-weight: 600;">{{ e.employeeName }}</td>
+                  <td style="padding: 12px 14px;">{{ e.departmentName }}</td>
+                  <td style="padding: 12px 14px;">{{ e.title }}</td>
+                  <td class="tabular-nums" style="padding: 12px 14px; font-weight: 700;">
+                    {{ formatUsd(e.amount) }}
+                  </td>
+                  <td style="padding: 12px 14px;">
+                    <span class="badge" [ngClass]="'badge-' + e.status.toLowerCase()">
+                      {{ statusLabel(e.status) }}
+                    </span>
+                  </td>
+                  <td style="padding: 12px 14px; font-size: 12px; color: var(--text-muted);">
+                    @if (e.reviewedByName) {
+                      <strong>{{ e.reviewedByName }}:</strong> {{ e.reviewComment || 'Sin comentario' }}
+                    } @else {
+                      <span>—</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" style="padding: 32px; text-align: center; color: var(--text-muted);">
+                    No hay registros de auditoría.
                   </td>
                 </tr>
               }
@@ -189,15 +414,45 @@ import { ToastService } from '../../services/toast.service';
   `,
 })
 export class AdminComponent implements OnInit {
+  readonly auth = inject(AuthService);
   private readonly expenseService = inject(ExpenseService);
   private readonly toast = inject(ToastService);
 
+  readonly formatUsd = formatUsd;
+  readonly roleLabel = roleLabel;
+  readonly statusLabel = statusLabel;
+
+  readonly activeTab = signal<'budgets' | 'users' | 'categories' | 'audit'>('budgets');
   readonly summary = signal<DepartmentSummary[]>([]);
   readonly users = signal<AdminUser[]>([]);
+  readonly categories = signal<ExpenseCategoryPolicy[]>([]);
+  readonly auditExpenses = signal<ExpenseRequest[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly savingId = signal<string | null>(null);
+  readonly creatingUser = signal(false);
   readonly budgetInputs: Record<string, number> = {};
+
+  newUser: {
+    fullName: string;
+    email: string;
+    password: string;
+    role: UserRole;
+    departmentId: string;
+  } = {
+    fullName: '',
+    email: '',
+    password: '',
+    role: 'Employee',
+    departmentId: '',
+  };
+
+  newCategory = {
+    name: '',
+    maxSuggestedAmount: 300,
+    requiresReceipt: true,
+    isActive: true,
+  };
 
   readonly totalBudget = computed(() =>
     this.summary().reduce((acc, d) => acc + d.monthlyBudget, 0)
@@ -205,6 +460,16 @@ export class AdminComponent implements OnInit {
 
   readonly totalApproved = computed(() =>
     this.summary().reduce((acc, d) => acc + d.approvedAmount, 0)
+  );
+
+  readonly globalUsagePercent = computed(() => {
+    const budget = this.totalBudget();
+    if (!budget) return 0;
+    return Math.min(100, Math.round((this.totalApproved() / budget) * 100));
+  });
+
+  readonly activeUsersCount = computed(() =>
+    this.users().filter((u) => u.isActive).length
   );
 
   ngOnInit() {
@@ -220,6 +485,9 @@ export class AdminComponent implements OnInit {
         for (const d of data) {
           this.budgetInputs[d.departmentId] = d.monthlyBudget;
         }
+        if (!this.newUser.departmentId && data.length > 0) {
+          this.newUser.departmentId = data[0].departmentId;
+        }
         this.loading.set(false);
       },
       error: (err) => {
@@ -231,6 +499,14 @@ export class AdminComponent implements OnInit {
     this.expenseService.getUsers().subscribe({
       next: (list) => this.users.set(list),
     });
+
+    this.expenseService.getCategories().subscribe({
+      next: (cats) => this.categories.set(cats),
+    });
+
+    this.expenseService.getExpenses().subscribe({
+      next: (items) => this.auditExpenses.set(items),
+    });
   }
 
   saveBudget(deptId: string) {
@@ -241,7 +517,6 @@ export class AdminComponent implements OnInit {
     }
 
     this.savingId.set(deptId);
-
     this.expenseService.updateDepartmentBudget(deptId, val).subscribe({
       next: (updated) => {
         this.summary.update((list) =>
@@ -261,6 +536,106 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  createUser() {
+    if (!this.newUser.fullName || !this.newUser.email || this.newUser.password.length < 6) {
+      this.toast.error('Completa nombre, correo válido y contraseña (mín. 6 caracteres).');
+      return;
+    }
+
+    this.creatingUser.set(true);
+    this.expenseService.createUser(this.newUser).subscribe({
+      next: (created) => {
+        this.users.update((list) => [...list, created]);
+        this.newUser = {
+          fullName: '',
+          email: '',
+          password: '',
+          role: 'Employee',
+          departmentId: this.summary()[0]?.departmentId || '',
+        };
+        this.toast.success(`Usuario ${created.fullName} creado.`);
+        this.creatingUser.set(false);
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.error || 'No se pudo crear el usuario');
+        this.creatingUser.set(false);
+      },
+    });
+  }
+
+  updateUser(u: AdminUser, patch: { role?: UserRole; departmentId?: string; isActive?: boolean }) {
+    this.expenseService.updateUser(u.id, patch).subscribe({
+      next: (updated) => {
+        this.users.update((list) =>
+          list.map((item) => (item.id === u.id ? updated : item))
+        );
+        this.toast.success(`Usuario ${updated.fullName} actualizado.`);
+      },
+      error: (err) => {
+        this.toast.error(err?.error?.error || 'No se pudo actualizar el usuario');
+        this.load();
+      },
+    });
+  }
+
+  createCategory() {
+    if (!this.newCategory.name.trim()) {
+      this.toast.error('Ingresa un nombre para la categoría.');
+      return;
+    }
+
+    this.expenseService.createCategory(this.newCategory).subscribe({
+      next: (created) => {
+        this.categories.update((list) => [...list, created]);
+        this.newCategory = { name: '', maxSuggestedAmount: 300, requiresReceipt: true, isActive: true };
+        this.toast.success(`Categoría ${created.name} creada.`);
+      },
+      error: (err) => this.toast.error(err?.error?.error || 'No se pudo crear la categoría'),
+    });
+  }
+
+  saveCategory(cat: ExpenseCategoryPolicy) {
+    this.expenseService
+      .updateCategory(cat.id, {
+        name: cat.name,
+        maxSuggestedAmount: Number(cat.maxSuggestedAmount),
+        requiresReceipt: cat.requiresReceipt,
+        isActive: cat.isActive,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.categories.update((list) =>
+            list.map((c) => (c.id === cat.id ? updated : c))
+          );
+          this.toast.success(`Política de ${updated.name} guardada.`);
+        },
+        error: (err) => this.toast.error(err?.error?.error || 'Error guardando categoría'),
+      });
+  }
+
+  exportConsolidatedCsv() {
+    const rows = [
+      ['Departamento', 'PresupuestoMensual', 'Aprobado', 'Pendiente', 'Disponible', 'TotalSolicitudes'],
+      ...this.summary().map((d) => [
+        d.departmentName,
+        d.monthlyBudget.toFixed(2),
+        d.approvedAmount.toFixed(2),
+        d.pendingAmount.toFixed(2),
+        Math.max(0, d.monthlyBudget - d.approvedAmount).toFixed(2),
+        String(d.totalRequests),
+      ]),
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `expenseflow-consolidado-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    this.toast.success('Consolidado por departamento exportado.');
+  }
+
   budgetPercent(dept: DepartmentSummary): number {
     if (!dept.monthlyBudget) return 0;
     return Math.min(100, Math.round((dept.approvedAmount / dept.monthlyBudget) * 100));
@@ -271,14 +646,5 @@ export class AdminComponent implements OnInit {
     if (pct >= 90) return '#ef4444';
     if (pct >= 75) return '#f59e0b';
     return '#10b981';
-  }
-
-  roleLabel(role: string): string {
-    const map: Record<string, string> = {
-      Employee: 'Empleado',
-      Manager: 'Gerente',
-      Admin: 'Admin',
-    };
-    return map[role] || role;
   }
 }

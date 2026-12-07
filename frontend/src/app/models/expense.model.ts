@@ -73,6 +73,30 @@ export interface AdminUser {
   fullName: string;
   email: string;
   role: UserRole;
+  isActive: boolean;
+  departmentId: string;
   departmentName: string;
   createdAt: string;
+}
+
+export interface ExpenseCategoryPolicy {
+  id: string;
+  name: string;
+  maxSuggestedAmount: number;
+  requiresReceipt: boolean;
+  isActive: boolean;
+}
+
+export interface CreateUserPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  departmentId: string;
+}
+
+export interface UpdateUserPayload {
+  role?: UserRole;
+  departmentId?: string;
+  isActive?: boolean;
 }

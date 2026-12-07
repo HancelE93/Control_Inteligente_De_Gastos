@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { formatUsd } from '../../core/format';
 import { ExpenseRequest } from '../../models/expense.model';
 
 @Component({
@@ -81,7 +82,7 @@ import { ExpenseRequest } from '../../models/expense.model';
                 </div>
                 <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 8px; font-size: 15px;">
                   <strong>Total</strong>
-                  <strong class="tabular-nums">{{ item.amount | currency:'USD':'symbol':'1.2-2' }}</strong>
+                  <strong class="tabular-nums">{{ formatUsd(item.amount) }}</strong>
                 </div>
               </div>
             </div>
@@ -98,4 +99,5 @@ import { ExpenseRequest } from '../../models/expense.model';
 export class ReceiptModalComponent {
   readonly expense = input<ExpenseRequest | null>(null);
   readonly closed = output<void>();
+  readonly formatUsd = formatUsd;
 }
